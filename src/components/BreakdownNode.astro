@@ -1,0 +1,19 @@
+---
+// One node of the full breakdown tree (recursive): the part, its reading and meaning, then its own parts.
+import { db, mainReading, shortMeaning, charUrl, type BNode } from "../lib/data";
+interface Props { node: BNode; root?: boolean }
+const { node, root = false } = Astro.props;
+const c = db().charMap.get(node.char);
+const r = c ? mainReading(c) : null;
+---
+<li class:list={["bd-node", root && "bd-root"]}>
+  <div class="bd-row">
+    {c && !root ? <a href={charUrl(node.char)} class="bd-char zh hover:text-green">{node.char}</a> : <span class="bd-char zh">{node.char}</span>}
+    <span class="min-w-0 text-[14px] leading-snug">
+      {r && <b class="text-green">{r.py}</b>} {r && <span class="text-mut">{(() => { const m = shortMeaning(r.en, 1); return m.length > 42 ? m.slice(0, 40).replace(/[ ,;(]+[^ ]*$/, "") + "…" : m; })()}</span>}
+      {!r && <span class="text-mut">component</span>}
+      {node.layout && <span class="ml-1 text-[12px] text-mut">· {node.layout}</span>}
+    </span>
+  </div>
+  {node.children.length > 0 && <ul class="bd-kids">{node.children.map((k) => <Astro.self node={k} />)}</ul>}
+</li>

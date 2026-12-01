@@ -85,9 +85,16 @@ function build() {
     if (c.radical_number) { if (!charsByRadical.has(c.radical_number)) charsByRadical.set(c.radical_number, []); charsByRadical.get(c.radical_number)!.push(c); }
     for (const p of new Set(c.components)) { if (!charsByComponent.has(p)) charsByComponent.set(p, []); charsByComponent.get(p)!.push(c); }
   }
-  for (const m of [charsByRadical, charsByComponent]) for (const l of m.values()) l.sort((a, b) => clvl(a) - clvl(b) || (a.stroke_count ?? 99) - (b.stroke_count ?? 99));
+  // sound families: characters whose sound part (Make Me a Hanzi etymology "phonetic") is the same character
+  const charsByPhonetic = new Map<string, Char[]>();
+  for (const c of chars) {
+    const ph = c.etymology?.type === "pictophonetic" ? c.etymology.phonetic : null;
+    if (!ph || [...ph].length !== 1 || ph === c.char) continue;
+    if (!charsByPhonetic.has(ph)) charsByPhonetic.set(ph, []); charsByPhonetic.get(ph)!.push(c);
+  }
+  for (const m of [charsByRadical, charsByComponent, charsByPhonetic]) for (const l of m.values()) l.sort((a, b) => clvl(a) - clvl(b) || (a.stroke_count ?? 99) - (b.stroke_count ?? 99));
 
-  return { chars, charMap, words, wordMap, wordsByChar, sentences, radicals, radByNum, charsByRadical, charsByComponent, hsk, hsk3, hsk2, products };
+  return { chars, charMap, words, wordMap, wordsByChar, sentences, radicals, radByNum, charsByRadical, charsByComponent, charsByPhonetic, hsk, hsk3, hsk2, products };
 }
 
 /* ---------- helpers ---------- */
@@ -103,7 +110,8 @@ export function measureWords(en: string[] | undefined) {
 }
 export const meanings = (en: string[] | undefined) => (en || []).filter((e) => !/^CL:/.test(e)).map((e) => e.replace(/\[[A-Za-z0-9: ]+\]/g, "").replace(/\|[^\s;,)]+/g, ""));
 export function shortMeaning(en: string[] | undefined, n = 3) {
-  const list = (en || []).filter((e) => !REF.test(e) && !/^CL:/.test(e));
+  const RARE = /^\((archaic|old|literary|classical|dialect|obsolete)\)/i;   // rare senses go after the common ones
+  const list = (en || []).filter((e) => !REF.test(e) && !/^CL:/.test(e)).sort((x, y) => Number(RARE.test(x)) - Number(RARE.test(y)));
   // CC-CEDICT cross-references carry pinyin in brackets: 好玩[hao3 wan2] → 好玩
   return (list.length ? list : en || []).slice(0, n).join("; ").replace(/\[[A-Za-z0-9: ]+\]/g, "").replace(/\|[^\s;,)]+/g, "");
 }
@@ -136,3 +144,20 @@ export function productsFor(kind: string, opts: { level?: number | null; script?
 export const IDC: Record<string, string> = { "⿰": "left and right", "⿱": "top and bottom", "⿲": "left, middle and right", "⿳": "top, middle and bottom",
   "⿴": "surrounded on all sides", "⿵": "surrounded from above", "⿶": "surrounded from below", "⿷": "surrounded from the left",
   "⿸": "surrounded from the upper left", "⿹": "surrounded from the upper right", "⿺": "surrounded from the lower left", "⿻": "overlaid" };
+
+/** toneless syllable of a character's main reading (mā → ma), to compare sounds */
+export const syllable = (ch: string) => { const c = db().charMap.get(ch); const r = c ? mainReading(c) : null; return r ? plain(r.py).replace(/[^a-z]/g, "") : null; };
+
+/** Full breakdown of a character down to its smallest parts (Make Me a Hanzi decompositions), max 3 levels deep */
+export type BNode = { char: string; layout: string | null; children: BNode[] };
+export function breakdown(ch: string, depth = 0, seen = new Set<string>()): BNode {
+  const c = db().charMap.get(ch);
+  // stop at simple parts (4 strokes or fewer, like 口, 木, 心): splitting them into single strokes doesn't help learners
+  if (depth > 0 && (c?.stroke_count ?? 0) <= 4) return { char: ch, layout: null, children: [] };
+  const dec = c?.decomposition || null;
+  const parts = dec ? [...dec].filter((p) => /[\u3400-\u9fff\u2e80-\u2fdf\uf900-\ufaff]/.test(p) && p !== ch) : [];
+  if (!parts.length || depth >= 3 || seen.has(ch)) return { char: ch, layout: null, children: [] };
+  const next = new Set(seen).add(ch);
+  return { char: ch, layout: dec && IDC[dec[0]] ? IDC[dec[0]] : null, children: parts.map((p) => breakdown(p, depth + 1, next)) };
+}
+export const treeDepth = (n: BNode): number => (n.children.length ? 1 + Math.max(...n.children.map(treeDepth)) : 0);

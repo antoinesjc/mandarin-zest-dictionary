@@ -56,3 +56,12 @@ html:not([data-pron="zy"]) .pron-zy { display: none !important; }
 }
 .prose-mz p { @apply mb-3 leading-relaxed; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+/* full breakdown tree (character pages) */
+@layer components {
+.bd-tree, .bd-kids { list-style: none; margin: 0; padding: 0; }
+.bd-kids { margin-left: 22px; padding-left: 14px; border-left: 2px dashed var(--color-line); }
+.bd-row { display: flex; align-items: center; gap: 10px; padding: 4px 0; }
+.bd-char { display: inline-flex; width: 40px; height: 40px; flex: none; align-items: center; justify-content: center; border-radius: 12px; background: var(--color-gll); font-size: 24px; line-height: 1; }
+.bd-root > .bd-row .bd-char { background: var(--color-gl); font-size: 28px; width: 46px; height: 46px; }
+}
