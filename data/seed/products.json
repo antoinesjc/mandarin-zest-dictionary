@@ -7,7 +7,9 @@
   "page_kinds": [
    "character",
    "word",
-   "hsk"
+   "hsk",
+   "home",
+   "radical"
   ],
   "hsk_levels": [
    1
@@ -139,7 +141,8 @@
   "image": "https://www.mandarinzest.com/web/image/product.template/26/image_256",
   "page_kinds": [
    "character",
-   "radical"
+   "radical",
+   "home"
   ],
   "priority": 15,
   "hsk_levels": [],
@@ -179,21 +182,5 @@
   "active": true,
   "image": null,
   "id": 10
- },
- {
-  "title": "The Mandarin Zest Club",
-  "blurb": "Live speaking sessions every week in small groups, plus the Club app with flashcards, the HSK Temple and the Calligraphy School.",
-  "url": "https://www.mandarinzest.com/mandarin-zest-club",
-  "page_kinds": [
-   "home",
-   "hsk"
-  ],
-  "priority": 10,
-  "cta": "Discover the Club",
-  "hsk_levels": [],
-  "script": "any",
-  "active": true,
-  "image": null,
-  "id": 11
  }
 ]

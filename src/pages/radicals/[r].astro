@@ -4,6 +4,7 @@ import Breadcrumbs from "../../components/Breadcrumbs.astro";
 import CharTile from "../../components/CharTile.astro";
 import WordItem from "../../components/WordItem.astro";
 import ProductBox from "../../components/ProductBox.astro";
+import AppBox from "../../components/AppBox.astro";
 import { db, zhuyin, type Radical } from "../../lib/data";
 export function getStaticPaths() { return db().radicals.map((r) => ({ params: { r: r.radical } })); }
 const d = db();
@@ -54,7 +55,7 @@ const description = `The Chinese radical ${rad.radical}${rad.pinyin ? ` (${rad.p
           {next ? <a href={`/radicals/${next.radical}/`} class="link">{next.radical} {next.meaning} →</a> : <span />}
         </nav>
       </div>
-      <aside class="lg:sticky lg:top-24 lg:self-start"><ProductBox kind="radical" /></aside>
+      <aside class="space-y-5 lg:sticky lg:top-24 lg:self-start"><AppBox kind="radical" /><ProductBox kind="radical" /></aside>
     </div>
   </div>
 </Base>

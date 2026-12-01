@@ -1,0 +1,27 @@
+---
+// Band at the bottom of every page: the app (7-day free trial) and our materials, plus the Club and bootcamps.
+import { APP, MZ, utm } from "../lib/mz";
+const kind = Astro.props.kind || "page";
+---
+<section class="mx-auto mt-14 max-w-6xl px-4" aria-labelledby="keep-ttl">
+  <h2 id="keep-ttl" class="text-[24px] font-extrabold text-gd">Keep learning with Mandarin Zest</h2>
+  <div class="mt-4 grid gap-4 md:grid-cols-[1.35fr_1fr]">
+    <a href={utm(APP, `band-app-${kind}`)} data-product="app" target="_blank" rel="noopener" class="group flex overflow-hidden rounded-3xl bg-gd text-white transition hover:shadow-[0_14px_30px_rgba(29,94,43,.25)]">
+      <img src="/app/town8-phone.png" alt="" width="118" height="314" loading="lazy" class="hidden w-32 shrink-0 object-cover [image-rendering:pixelated] [object-position:50%_30%] sm:block" />
+      <span class="flex flex-col gap-2 p-5 sm:p-6">
+        <span class="self-start rounded-full bg-or px-2.5 py-1 font-head text-[11px] font-extrabold tracking-wider text-ink">7 DAYS FREE · NO CARD</span>
+        <span class="font-head text-[21px] font-extrabold leading-tight">The Mandarin Zest app</span>
+        <span class="text-[14.5px] leading-snug text-white/85">Flashcards, every HSK word, graded readers from HSK 1 to 6, character writing, games and letters, in one little pixel town. Add live speaking sessions with the Club whenever you're ready.</span>
+        <span class="mt-1 font-head text-[15px] font-extrabold text-or-light">Start your free week ↗</span>
+      </span>
+    </a>
+    <a href={utm(`${MZ}/shop`, `band-shop-${kind}`)} data-product="materials" target="_blank" rel="noopener" class="flex flex-col gap-2 rounded-3xl bg-peach/70 p-5 transition hover:shadow-[0_14px_30px_rgba(236,122,54,.18)] sm:p-6">
+      <span class="kicker">Our materials</span>
+      <span class="font-head text-[21px] font-extrabold leading-tight">Textbooks, workbooks and graded readers</span>
+      <span class="text-[14.5px] leading-snug text-mut">For every HSK and TOCFL level, written by advanced learners and checked by native teachers. Instant PDF download.</span>
+      <span class="mt-1 flex gap-2.5" aria-hidden="true">{[10, 60, 26].map((id) => <img src={`https://www.mandarinzest.com/web/image/product.template/${id}/image_256`} alt="" width="78" height="78" loading="lazy" class="h-[78px] w-[78px] rounded-xl bg-white object-cover" />)}</span>
+      <span class="mt-auto pt-1 font-head text-[15px] font-extrabold text-or">See the materials ↗</span>
+    </a>
+  </div>
+  <p class="mt-3 text-[14px] text-mut">Want to speak? <a href={utm(`${MZ}/mandarin-zest-club`, `band-club-${kind}`)} data-product="club" target="_blank" rel="noopener" class="link">Live sessions with the Club ↗</a> · <a href={utm(`${MZ}/bootcamps`, `band-bootcamps-${kind}`)} data-product="bootcamps" target="_blank" rel="noopener" class="link">Short bootcamps with a teacher ↗</a></p>
+</section>

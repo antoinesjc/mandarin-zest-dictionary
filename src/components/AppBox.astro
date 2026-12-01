@@ -1,0 +1,31 @@
+---
+// The Mandarin Zest app, with its 7-day free trial (no card). On character, word, radical, HSK and home pages.
+// The headline follows the page: a character → write it, a word → remember it, HSK → every HSK word.
+import { APP, MZ, utm } from "../lib/mz";
+interface Props { kind: string; char?: string; word?: string; level?: number | null }
+const { kind, char, word, level } = Astro.props;
+const lvl = level ? (level === 7 ? "HSK 7–9" : `HSK ${level}`) : "HSK";
+const T: Record<string, [string, string]> = {
+  character: [`Learn to write <span class="zh">${char}</span> for good`, `Practise it stroke by stroke in the Calligraphy School, then let smart flashcards bring it back right before you forget it.`],
+  word: [`Remember <span class="zh">${word}</span> for good`, `Smart flashcards bring it back right before you forget it, and graded readers show it in real stories at your level.`],
+  hsk: [`Learn every ${lvl} word in the app`, `The HSK Temple shows every New HSK word and how well you know each one. Add a whole level to your flashcards in one tap.`],
+  radical: ["See the radicals at work", "Write characters stroke by stroke in the Calligraphy School, and review them with smart flashcards."],
+};
+const [title, text] = T[kind] || ["Practise Chinese every day in Zest Town", "Flashcards, every HSK word, graded readers, writing and games in one little pixel town."];
+---
+<aside class="overflow-hidden rounded-3xl bg-gd text-white" aria-label="The Mandarin Zest app">
+  <div class="relative">
+    <img src="/app/town8-wide.png" alt="Zest Town, the map of the Mandarin Zest app" width="235" height="246" loading="lazy" class="block h-36 w-full object-cover [image-rendering:pixelated] [object-position:50%_20%]" />
+    <span class="absolute left-3 top-3 rounded-full bg-or px-2.5 py-1 font-head text-[11px] font-extrabold tracking-wider text-ink">7 DAYS FREE · NO CARD</span>
+  </div>
+  <div class="p-5">
+    <p class="kicker !text-or-light">The Mandarin Zest app</p>
+    <p class="mt-1 font-head text-[20px] font-extrabold leading-tight" set:html={title} />
+    <p class="mt-2 text-[14.5px] leading-snug text-white/85">{text}</p>
+    <div class="mt-3 flex gap-1.5" aria-hidden="true">
+      {["library", "house", "temple", "callig", "arcade", "post"].map((b) => <img src={`/app/${b}.png`} alt="" width="40" height="30" loading="lazy" class="h-7 w-auto [image-rendering:pixelated]" />)}
+    </div>
+    <a href={utm(APP, `appbox-${kind}`)} data-product="app" target="_blank" rel="noopener" class="btn mt-4 w-full !text-[15px] !text-ink">Start your free week ↗</a>
+    <p class="mt-2.5 text-center text-[12.5px] text-white/75">Then from US$10/month · <a href={utm(`${MZ}/mandarin-zest-app`, `appbox-tour-${kind}`)} data-product="app tour" target="_blank" rel="noopener" class="font-bold text-white underline">Take the tour ↗</a></p>
+  </div>
+</aside>

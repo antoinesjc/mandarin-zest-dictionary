@@ -1,7 +1,7 @@
 ---
 import { productsFor } from "../lib/data";
 interface Props { kind: string; level?: number | null; script?: string; max?: number; title?: string }
-const { kind, level = null, script = "any", max = 2, title = "Learn it with Mandarin Zest" } = Astro.props;
+const { kind, level = null, script = "any", max = 2, title = "Study it with our materials" } = Astro.props;
 const list = productsFor(kind, { level, script }, max);
 ---
 {list.length > 0 && (

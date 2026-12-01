@@ -92,9 +92,9 @@ document.addEventListener("click", (e) => {
 });
 if (!("speechSynthesis" in window)) document.querySelectorAll<HTMLElement>("[data-say]").forEach((b) => (b.hidden = true));
 
-/* product and Club clicks */
+/* clicks to Mandarin Zest products: the app (free trial), the Club, materials, bootcamps */
 document.addEventListener("click", (e) => {
   const a = (e.target as HTMLElement).closest<HTMLAnchorElement>("a[data-product]"); if (!a) return;
-  const club = /mandarin-zest-club/.test(a.href);
-  (window as any).mzTrack?.(club ? "club_click" : "product_click", { product: a.dataset.product, page_kind: (window as any).MZD?.kind, link_url: a.href });
+  const ev = /app\.mandarinzest\.com/.test(a.href) ? "app_trial_click" : /mandarin-zest-club/.test(a.href) ? "club_click" : "product_click";
+  (window as any).mzTrack?.(ev, { product: a.dataset.product, page_kind: (window as any).MZD?.kind, link_url: a.href });
 });

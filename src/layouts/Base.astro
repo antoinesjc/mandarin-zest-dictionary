@@ -3,6 +3,7 @@
 import "../styles/global.css";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
+import KeepLearning from "../components/KeepLearning.astro";
 
 interface Props {
   title: string;
@@ -12,8 +13,9 @@ interface Props {
   jsonld?: object[];
   ogImage?: string;
   kind?: string;                // page kind for analytics: home, character, word, radical, hsk, browse, search
+  band?: boolean;               // "Keep learning with Mandarin Zest" band above the footer (off on admin)
 }
-const { title, description, canonical, noindex = false, jsonld = [], ogImage, kind = "page" } = Astro.props;
+const { title, description, canonical, noindex = false, jsonld = [], ogImage, kind = "page", band = true } = Astro.props;
 const site = "https://dictionary.mandarinzest.com";
 const canon = canonical ? new URL(encodeURI(canonical), site).href : undefined;
 const og = ogImage || "https://www.mandarinzest.com/web/image/963-66ac4400/MZ%20logo%20color.png";
@@ -68,6 +70,7 @@ const SB_KEY = import.meta.env.PUBLIC_SUPABASE_KEY || "";
   <Header />
   <main id="main" class="flex-1">
     <slot />
+    {band && <KeepLearning kind={kind} />}
   </main>
   <Footer />
   <div id="consent" hidden class="fixed inset-x-3 bottom-3 z-40 mx-auto max-w-xl rounded-2xl bg-ink p-4 text-[14px] text-white shadow-2xl sm:flex sm:items-center sm:gap-4">

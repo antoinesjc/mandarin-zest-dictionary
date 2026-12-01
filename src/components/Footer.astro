@@ -1,9 +1,7 @@
 ---
-const MZ = "https://www.mandarinzest.com";
-const LINKS = [
-  ["Mandarin Zest", `${MZ}/`], ["Shop", `${MZ}/shop`], ["Club", `${MZ}/mandarin-zest-club`], ["Academy", `${MZ}/bootcamps`],
-  ["About", `${MZ}/about-us`], ["Contact", `${MZ}/contactus`], ["Privacy policy", `${MZ}/privacy`],
-];
+import { MZ, APP, PRODUCTS, utm } from "../lib/mz";
+// every Mandarin Zest link opens in a new tab
+const LINKS = [...PRODUCTS.map((p) => [p.label, p.href, p.key]), ["About us", `${MZ}/about-us`, "about"], ["Contact", `${MZ}/contactus`, "contact"], ["Cookie policy", `${MZ}/cookie-policy`, "cookies"]];
 ---
 <footer class="mt-16 bg-gd text-white">
   <div class="mx-auto grid max-w-6xl gap-8 px-4 py-10 md:grid-cols-[1.2fr_1fr_1fr]">
@@ -13,7 +11,8 @@ const LINKS = [
     </div>
     <div>
       <p class="kicker !text-or-light mb-3">Mandarin Zest</p>
-      <ul class="grid grid-cols-2 gap-y-1.5 text-[14px]">{LINKS.map(([l, h]) => <li><a href={h} class="hover:underline">{l}</a></li>)}</ul>
+      <ul class="grid grid-cols-2 gap-y-1.5 text-[14px]">{LINKS.map(([l, h, k]) => <li><a href={utm(h, `footer-${k}`)} data-product={k} target="_blank" rel="noopener" class="hover:underline">{l} ↗</a></li>)}</ul>
+      <a href={utm(APP, "footer-app-button")} data-product="app" target="_blank" rel="noopener" class="btn mt-4 !text-ink">Try the app free · 7 days ↗</a>
     </div>
     <div>
       <p class="kicker !text-or-light mb-3">Dictionary</p>
