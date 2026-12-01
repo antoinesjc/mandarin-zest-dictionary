@@ -60,7 +60,12 @@ function build() {
     w.readings.sort((a, b) => Number(isOnlyReference(a.en)) - Number(isOnlyReference(b.en)));
     const h = hsk3.get(w.s);
     // the HSK list's pinyin is the reading taught at that level: put the matching reading first
-    if (h?.pinyin) { const k = plain(h.pinyin).replace(/\s/g, ""); const i = w.readings.findIndex((r) => plain(r.py).replace(/\s/g, "") === k); if (i > 0) w.readings.unshift(...w.readings.splice(i, 1)); }
+    if (h?.pinyin) {
+      const k = plain(h.pinyin).replace(/\s/g, ""); const i = w.readings.findIndex((r) => plain(r.py).replace(/\s/g, "") === k);
+      if (i > 0) w.readings.unshift(...w.readings.splice(i, 1));
+      // show the reading the way the HSK list writes it (xuéxí, not CC-CEDICT's xué xí) when it is the same reading
+      if (i >= 0 && h.pinyin.replace(/\s/g, "").normalize("NFC") === w.readings[0].py.replace(/\s/g, "").normalize("NFC")) w.readings[0].py = h.pinyin;
+    }
     if (!w.pos && h?.pos) w.pos = h.pos;
     if (!w.readings.length && h) w.readings.push({ py: h.pinyin || "", en: h.meaning ? [h.meaning] : [], t: w.t });
   }
@@ -91,8 +96,14 @@ export const zhuyin = (py: string) => toZhuyin(py);
 export const mainReading = (c: Char): Reading | null => c.readings[0] ?? null;
 const REF = /^(surname |(erhua |old |archaic |Japanese |)variant of|used in |see |also written )/i;
 export const isOnlyReference = (en: string[] | undefined) => !(en || []).some((e) => !REF.test(e));
+/** CC-CEDICT measure-word notes ("CL:個|个[ge4],位[wei4]") → ["个", "位"] */
+export function measureWords(en: string[] | undefined) {
+  const cl = (en || []).find((e) => /^CL:/.test(e)); if (!cl) return [];
+  return cl.slice(3).split(",").map((x) => x.replace(/\[.*?\]/g, "").split("|").pop()!.trim()).filter(Boolean);
+}
+export const meanings = (en: string[] | undefined) => (en || []).filter((e) => !/^CL:/.test(e)).map((e) => e.replace(/\[[A-Za-z0-9: ]+\]/g, "").replace(/\|[^\s;,)]+/g, ""));
 export function shortMeaning(en: string[] | undefined, n = 3) {
-  const list = (en || []).filter((e) => !REF.test(e));
+  const list = (en || []).filter((e) => !REF.test(e) && !/^CL:/.test(e));
   // CC-CEDICT cross-references carry pinyin in brackets: 好玩[hao3 wan2] → 好玩
   return (list.length ? list : en || []).slice(0, n).join("; ").replace(/\[[A-Za-z0-9: ]+\]/g, "").replace(/\|[^\s;,)]+/g, "");
 }

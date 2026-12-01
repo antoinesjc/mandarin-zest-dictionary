@@ -81,6 +81,6 @@ export function logSearch(q: string) {
   const w = window as any;
   if (!w.MZD?.sbUrl || !q.trim()) return;
   fetch(`${w.MZD.sbUrl}/rest/v1/rpc/dict_log_search`, { method: "POST", keepalive: true,
-    headers: { apikey: w.MZD.sbKey, Authorization: `Bearer ${w.MZD.sbKey}`, "Content-Type": "application/json" }, body: JSON.stringify({ p_q: q.trim() }) }).catch(() => {});
+    headers: { apikey: w.MZD.sbKey, "Content-Type": "application/json" }, body: JSON.stringify({ p_q: q.trim() }) }).catch(() => {});
   w.mzTrack?.("search", { search_term: q.trim() });
 }

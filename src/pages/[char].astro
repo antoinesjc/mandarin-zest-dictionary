@@ -7,7 +7,7 @@ import WordItem from "../components/WordItem.astro";
 import SentenceItem from "../components/SentenceItem.astro";
 import ProductBox from "../components/ProductBox.astro";
 import ClubNote from "../components/ClubNote.astro";
-import { db, mainReading, shortMeaning, zhuyin, hskLabel, charIsRich, charHasPage, radicalUrl, IDC, type Char } from "../lib/data";
+import { db, mainReading, shortMeaning, zhuyin, hskLabel, charIsRich, charHasPage, radicalUrl, IDC, meanings, type Char } from "../lib/data";
 
 export function getStaticPaths() {
   return db().chars.map((c) => ({ params: { char: c.char } }));
@@ -93,7 +93,7 @@ const ETYM: Record<string, string> = { pictographic: "Pictographic: a simplified
           <h2 class="text-[22px] font-extrabold text-gd">What {char} means</h2>
           <div class="prose-mz mt-3 text-[16px]">
             {c.explanation ? <Fragment set:html={c.explanation} /> : <p>{sentencesOf.join(" ")}</p>}
-            {main && main.en.length > 4 && <p class="text-[14.5px] text-mut"><b>All meanings ({main.py}):</b> {main.en.join("; ")}</p>}
+            {main && main.en.length > 4 && <p class="text-[14.5px] text-mut"><b>All meanings ({main.py}):</b> {meanings(main.en).join("; ")}</p>}
           </div>
         </section>
 

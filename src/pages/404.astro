@@ -1,0 +1,12 @@
+---
+import Base from "../layouts/Base.astro";
+import SearchBox from "../components/SearchBox.astro";
+---
+<Base title="Page not found | Mandarin Zest Dictionary" description="This page doesn't exist." noindex kind="404">
+  <div class="mx-auto max-w-2xl px-4 py-16 text-center">
+    <p class="kai text-[90px] leading-none text-gd">迷路</p>
+    <h1 class="mt-3 text-[28px] font-black text-gd">This page doesn't exist</h1>
+    <p class="mt-2 text-mut">The character or word may not be in the dictionary yet. Try searching for it:</p>
+    <div class="mt-6 text-left"><SearchBox /></div>
+  </div>
+</Base>
