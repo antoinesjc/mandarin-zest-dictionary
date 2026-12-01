@@ -5,9 +5,6 @@ import Breadcrumbs from "../components/Breadcrumbs.astro";
 import CharTile from "../components/CharTile.astro";
 import WordItem from "../components/WordItem.astro";
 import SentenceItem from "../components/SentenceItem.astro";
-import ProductBox from "../components/ProductBox.astro";
-import AppStrip from "../components/AppStrip.astro";
-import AppBox from "../components/AppBox.astro";
 import { db, mainReading, shortMeaning, zhuyin, hskLabel, charIsRich, charHasPage, radicalUrl, IDC, meanings, type Char } from "../lib/data";
 
 export function getStaticPaths() {
@@ -86,9 +83,9 @@ const ETYM: Record<string, string> = { pictographic: "Pictographic: a simplified
         </dl>
       </div>
     </section>
-    <AppStrip kind="character" text={`Practise writing <span class="zh">${char}</span> stroke by stroke, then review it with flashcards`} />
+    {selfWord && <p class="mt-4 text-[15px]"><b class="zh">{char}</b> is also a word on its own: <a href={`/word/${selfWord.s}/`} class="link">see its word page</a>.</p>}
 
-    <div class="mt-6 grid gap-6 lg:grid-cols-[1fr_340px]">
+    <div class="mt-6">
       <div class="min-w-0 space-y-6">
         <!-- B. explanation -->
         <section class="card p-5 sm:p-7">
@@ -103,7 +100,7 @@ const ETYM: Record<string, string> = { pictographic: "Pictographic: a simplified
         <section class="card p-5 sm:p-7" id="strokes">
           <div class="flex flex-wrap items-end justify-between gap-2">
             <h2 class="text-[22px] font-extrabold text-gd">How to write {char}</h2>
-            <p class="text-[14px] text-mut">{c.stroke_count ? `${c.stroke_count} strokes` : ""}</p>
+            <p class="text-[14px] text-mut">{c.stroke_count ? `${c.stroke_count} strokes · ` : ""}<a href="https://www.mandarinzest.com/character-practice-sheets-generator" class="link" data-product="writing-sheets" target="_blank" rel="noopener">Print a practice sheet ↗</a></p>
           </div>
           {c.has_strokes ? (
             <div class="mt-4 grid gap-5 sm:grid-cols-[260px_1fr]" data-writer={char}>
@@ -194,21 +191,6 @@ const ETYM: Record<string, string> = { pictographic: "Pictographic: a simplified
         )}
       </div>
 
-      <!-- sidebar: H. practice + recommendations -->
-      <aside class="space-y-5 lg:sticky lg:top-24 lg:self-start">
-        <div class="rounded-3xl bg-gd p-5 text-white">
-          <p class="kicker !text-or-light">Practise</p>
-          <p class="mt-1 font-head text-[19px] font-extrabold leading-tight">Write {char} until it sticks</p>
-          <p class="mt-2 text-[14px] text-white/80">Practise the strokes right here, then print a practice sheet or add it to your flashcards in the app.</p>
-          <div class="mt-3 flex flex-wrap gap-2">
-            <a href="#strokes" class="btn !py-2" data-practise>✍ Practise now</a>
-            <a href="https://www.mandarinzest.com/character-practice-sheets-generator" class="btn-ghost !border-white/30 !bg-transparent !text-white" data-product="writing-sheets" target="_blank" rel="noopener">Print a sheet</a>
-          </div>
-        </div>
-        {selfWord && <a href={`/word/${selfWord.s}/`} class="block rounded-2xl border border-line bg-white p-4 text-[14.5px] hover:border-green"><b>{char}</b> is also a word on its own: see its word page →</a>}
-        <AppBox kind="character" char={char} />
-        <ProductBox kind="character" level={level} script={c.script === "traditional" ? "traditional" : "simplified"} />
-      </aside>
     </div>
   </div>
   <script>

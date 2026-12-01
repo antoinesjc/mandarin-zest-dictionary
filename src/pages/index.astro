@@ -2,8 +2,6 @@
 import Base from "../layouts/Base.astro";
 import SearchBox from "../components/SearchBox.astro";
 import CharTile from "../components/CharTile.astro";
-import ProductBox from "../components/ProductBox.astro";
-import AppBox from "../components/AppBox.astro";
 import { db, hskLabel, radicalUrl } from "../lib/data";
 import fs from "node:fs";
 
@@ -88,7 +86,7 @@ const jsonld = [{ "@context": "https://schema.org", "@type": "WebSite", name: "M
     )}
 
     <!-- how to learn characters -->
-    <section class="grid gap-6 lg:grid-cols-[1fr_360px]">
+    <section>
       <div class="card p-6 sm:p-8">
         <p class="kicker">How to learn Chinese characters</p>
         <h2 class="mt-1 text-[26px] font-black text-gd">Characters are built, not memorised one by one</h2>
@@ -98,11 +96,6 @@ const jsonld = [{ "@context": "https://schema.org", "@type": "WebSite", name: "M
           <p><b>Stroke order.</b> Characters are written in a fixed order: top before bottom, left before right, outside before inside, and the frame is closed last. Writing in the right order makes your handwriting readable and helps you remember the character.</p>
           <p><b>Words, not just characters.</b> Chinese is spoken in words: 学 becomes useful in 学习, 学生 and 大学. Each character page lists the common words that use it, with example sentences.</p>
         </div>
-      </div>
-      <div class="space-y-4">
-        <AppBox kind="home" />
-        <a href="https://www.mandarinzest.com/shop/textbooks-3/unlocking-chinese-characters-a-guide-on-understanding-the-chinese-writing-system-26" data-product="Unlocking Chinese Characters" target="_blank" rel="noopener" class="card block p-5 hover:border-or"><p class="kicker">Book</p><p class="mt-1 font-head text-[17px] font-extrabold">Unlocking Chinese Characters →</p><p class="mt-1 text-[14px] text-mut">How the writing system works: radicals, components and why characters look the way they do.</p></a>
-        <a href="https://www.mandarinzest.com/character-practice-sheets-generator" data-product="writing-sheets" target="_blank" rel="noopener" class="card block p-5 hover:border-or"><p class="kicker">Free tool</p><p class="mt-1 font-head text-[17px] font-extrabold">Print practice sheets →</p><p class="mt-1 text-[14px] text-mut">Any character, with stroke order and tracing rows, as a PDF.</p></a>
       </div>
     </section>
   </div>

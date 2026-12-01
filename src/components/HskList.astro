@@ -1,8 +1,6 @@
 ---
 // Words and characters of one HSK level (one version: never mixes HSK 2.0 and 3.0)
 import CharTile from "./CharTile.astro";
-import ProductBox from "./ProductBox.astro";
-import AppBox from "./AppBox.astro";
 import { db, shortMeaning, hskLabel } from "../lib/data";
 interface Props { version: "2.0" | "3.0"; level: number }
 const { version, level } = Astro.props;
@@ -14,7 +12,7 @@ const key = version === "3.0" ? "hsk3_level" : "hsk2_level";
 const chars = d.chars.filter((c) => c[key] === level && c.script !== "traditional").sort((a, b) => (a.stroke_count ?? 0) - (b.stroke_count ?? 0));
 const name = version === "3.0" ? hskLabel(level)! : `HSK ${level}`;
 ---
-<div class="grid gap-6 lg:grid-cols-[1fr_340px]">
+<div>
   <div class="min-w-0 space-y-6">
     <section class="card p-5 sm:p-7">
       <div class="flex flex-wrap items-end justify-between gap-2"><h2 class="text-[22px] font-extrabold text-gd">New characters at {name}</h2><span class="text-[14px] text-mut">{chars.length} characters</span></div>
@@ -40,5 +38,4 @@ const name = version === "3.0" ? hskLabel(level)! : `HSK ${level}`;
       </ul>
     </section>
   </div>
-  <aside class="space-y-5 lg:sticky lg:top-24 lg:self-start"><AppBox kind="hsk" level={level} /><ProductBox kind="hsk" level={level} max={1} /></aside>
 </div>

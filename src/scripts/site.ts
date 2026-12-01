@@ -95,6 +95,6 @@ if (!("speechSynthesis" in window)) document.querySelectorAll<HTMLElement>("[dat
 /* clicks to Mandarin Zest products: the app (free trial), the Club, materials, bootcamps */
 document.addEventListener("click", (e) => {
   const a = (e.target as HTMLElement).closest<HTMLAnchorElement>("a[data-product]"); if (!a) return;
-  const ev = /app\.mandarinzest\.com/.test(a.href) ? "app_trial_click" : /mandarin-zest-club/.test(a.href) ? "club_click" : "product_click";
+  const ev = /app\.mandarinzest\.com|mandarin-zest-app/.test(a.href) ? "app_click" : /mandarin-zest-club/.test(a.href) ? "club_click" : "product_click";
   (window as any).mzTrack?.(ev, { product: a.dataset.product, page_kind: (window as any).MZD?.kind, link_url: a.href });
 });

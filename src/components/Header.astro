@@ -14,7 +14,7 @@ const isHome = path === "/";
 <div class="bg-gd text-white">
   <div class="mx-auto flex max-w-6xl items-center gap-1 overflow-x-auto px-4 py-1.5 text-[13px] [scrollbar-width:none]">
     <span class="mr-1 hidden shrink-0 font-head text-[11px] font-extrabold uppercase tracking-wider text-or-light sm:inline">Mandarin Zest</span>
-    {PRODUCTS.filter((p) => p.key !== "app").map((p) => <a href={utm(p.href, `topbar-${p.key}`)} data-product={p.key} target="_blank" rel="noopener" class="shrink-0 whitespace-nowrap rounded-full px-2.5 py-1 font-bold text-white/90 hover:bg-white/10 hover:text-white">{p.label}</a>)}
+    {PRODUCTS.filter((p) => p.top && p.key !== "app").map((p) => <a href={utm(p.href, `topbar-${p.key}`)} data-product={p.key} target="_blank" rel="noopener" class="shrink-0 whitespace-nowrap rounded-full px-2.5 py-1 font-bold text-white/90 hover:bg-white/10 hover:text-white">{p.label}</a>)}
     <a href={utm(APP, "topbar-app")} data-product="app" target="_blank" rel="noopener" class="order-first mr-1 shrink-0 whitespace-nowrap rounded-full bg-or px-3 py-1 font-head text-[12.5px] font-extrabold text-ink hover:brightness-95 sm:order-none sm:mr-0 sm:ml-auto">Try the app free · 7 days ↗</a>
   </div>
 </div>
@@ -40,7 +40,7 @@ const isHome = path === "/";
   <nav id="mobileNav" hidden class="border-t border-line px-4 py-2 lg:hidden" aria-label="Main">
     {NAV.map((n) => <a href={n.href} class="block rounded-xl px-3 py-2.5 font-bold hover:bg-gll">{n.label}</a>)}
     <p class="kicker mt-2 px-3">Mandarin Zest</p>
-    {PRODUCTS.map((p) => <a href={utm(p.href, `mobilenav-${p.key}`)} data-product={p.key} target="_blank" rel="noopener" class="flex items-baseline justify-between rounded-xl px-3 py-2.5 font-bold hover:bg-gll"><span>{p.label} ↗</span><span class="text-[12.5px] font-semibold text-mut">{p.sub}</span></a>)}
+    {PRODUCTS.filter((p) => p.top).map((p) => <a href={utm(p.href, `mobilenav-${p.key}`)} data-product={p.key} target="_blank" rel="noopener" class="flex items-baseline justify-between rounded-xl px-3 py-2.5 font-bold hover:bg-gll"><span>{p.label} ↗</span><span class="text-[12.5px] font-semibold text-mut">{p.sub}</span></a>)}
   </nav>
   <div id="settings" role="dialog" aria-label="Display settings" hidden class="absolute right-4 top-full mt-2 w-72 rounded-2xl border border-line bg-white p-4 shadow-xl">
     <p class="kicker mb-2">Characters</p>

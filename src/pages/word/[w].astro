@@ -5,9 +5,6 @@ import Breadcrumbs from "../../components/Breadcrumbs.astro";
 import CharTile from "../../components/CharTile.astro";
 import WordItem from "../../components/WordItem.astro";
 import SentenceItem from "../../components/SentenceItem.astro";
-import ProductBox from "../../components/ProductBox.astro";
-import AppStrip from "../../components/AppStrip.astro";
-import AppBox from "../../components/AppBox.astro";
 import { db, shortMeaning, zhuyin, hskLabel, meanings, measureWords, type Word } from "../../lib/data";
 
 export function getStaticPaths() {
@@ -65,9 +62,8 @@ const POS: Record<string, string> = { noun: "noun", verb: "verb", adjective: "ad
         {!hsk3 && !hsk2 && <span class="chip text-mut">Not in the HSK lists</span>}
       </div>
     </section>
-    <AppStrip kind="word" text={`Add <span class="zh">${w.s}</span> to smart flashcards and see it in graded readers`} />
 
-    <div class="mt-6 grid gap-6 lg:grid-cols-[1fr_340px]">
+    <div class="mt-6">
       <div class="min-w-0 space-y-6">
         <section class="card p-5 sm:p-7">
           <h2 class="text-[22px] font-extrabold text-gd">Character by character</h2>
@@ -97,10 +93,6 @@ const POS: Record<string, string> = { noun: "noun", verb: "verb", adjective: "ad
           </section>
         )}
       </div>
-      <aside class="space-y-5 lg:sticky lg:top-24 lg:self-start">
-        <AppBox kind="word" word={w.s} />
-        <ProductBox kind="word" level={w.hsk3} script="simplified" />
-      </aside>
     </div>
   </div>
 </Base>
