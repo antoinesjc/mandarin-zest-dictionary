@@ -1,0 +1,11 @@
+// Cloudflare Workers config: the dictionary is a static site (Astro builds it into dist/),
+// served by Workers static assets. Cloudflare's build runs `npm run build`, then `npx wrangler deploy` reads this file.
+{
+  "name": "mandarin-zest-dictionary",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./dist",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  }
+}

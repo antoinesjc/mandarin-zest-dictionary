@@ -28,36 +28,30 @@ The database is ready. For reference, this is what exists and how to redo it if 
 4. **Keys** (Supabase dashboard → **Project Settings** → **API Keys**): the site uses the **Publishable key** (`sb_publishable_…`). That's the only key you'll ever copy for the dictionary.
 5. **Backups**: Supabase dashboard → **Database** → **Backups**. The paid plan keeps daily backups for 7 days; on the free plan, make your own: on this page or with the admin's Import page you can always re-import the seed files, and once a month download a copy: SQL Editor → run `select * from dict_characters` (then words, sentences…) → **Download CSV**.
 
-## B. Cloudflare Pages (create the site)
+## B. Cloudflare Workers (create the site)
 
-1. Go to **dash.cloudflare.com** and sign in (the same account that manages mandarinzest.com's DNS).
-2. In the left menu: **Workers & Pages** → **Create** → **Pages** tab → **Connect to Git**.
-3. Choose **GitHub**, allow Cloudflare to see the repository **antoinesjc/mandarin-zest-dictionary** (you can allow only that one), then select it → **Begin setup**.
-4. Fill in:
-   - **Project name**: `mandarin-zest-dictionary`
-   - **Production branch**: `main`
-   - **Framework preset**: `Astro`
-   - **Build command**: `npm run build`
-   - **Build output directory**: `dist`
-5. Open **Environment variables (advanced)** and add (as plain text, they're public values):
+Cloudflare now hosts static sites with **Workers** (the dashboard creates a Worker by default). The repo has a `wrangler.jsonc`
+that tells it to serve the built `dist/` folder.
+
+1. **dash.cloudflare.com** → left menu **Compute** → **Workers & Pages** → **Create application** → **Import a repository** →
+   GitHub → `antoinesjc/mandarin-zest-dictionary`. Project name `mandarin-zest-dictionary`.
+2. **Build command** `npm run build` · **Deploy command** `npx wrangler deploy` · **Root directory** `/`.
+3. Worker → **Settings** → **Build** → **Variables and secrets** (the *Build* variables, not the runtime ones) → add:
 
    | Variable name | Value |
    |---|---|
    | `PUBLIC_SUPABASE_URL` | `https://eypehvhcqzhwssydvrhn.supabase.co` |
    | `PUBLIC_SUPABASE_KEY` | `sb_publishable_sFnX5WLyN96IvLDDRY96mw_6dJaG6BG` |
-   | `PUBLIC_GA_ID` | `G-Y4ESTYK0D6` (your GA4 measurement ID; leave it out to switch analytics off) |
-   | `NODE_VERSION` | `20` |
+   | `PUBLIC_GA_ID` | `G-Y4ESTYK0D6` |
 
-6. Click **Save and Deploy**. The first build takes about 3–5 minutes. When it says **Success**, click the link
-   ending in `.pages.dev` (for example `mandarin-zest-dictionary.pages.dev`) and check that the homepage and a page such as `/好/` open.
-
-**Check the deployment worked**: open `https://<your-project>.pages.dev/好/`. You should see 好 with its stroke animation.
+   Without the first two, the build uses the seed files in the repo instead of the live database (admin edits wouldn't show).
+4. **Deployments** → **Retry build** (or push to GitHub). When it succeeds, open the `*.workers.dev` address and check `/好/`.
 
 ## C. The address dictionary.mandarinzest.com (Cloudflare DNS)
 
 Because your DNS is already on Cloudflare, Cloudflare creates the record for you.
 
-1. In the Pages project: **Custom domains** tab → **Set up a custom domain**.
+1. In the Worker: **Settings** → **Domains & Routes** → **Add** → **Custom domain** (older Pages projects: **Custom domains** tab).
 2. Type `dictionary.mandarinzest.com` → **Continue**.
 3. Cloudflare shows the record it will add: a **CNAME** record, **Name** `dictionary`, **Target** `mandarin-zest-dictionary.pages.dev`
    (use exactly the target Cloudflare shows you; it's your project's `.pages.dev` address). Click **Activate domain**.
@@ -86,7 +80,7 @@ Because your DNS is already on Cloudflare, Cloudflare creates the record for you
 
 The site is rebuilt from the database each time Cloudflare builds it. Two ways to trigger a build:
 
-1. **Create a deploy hook**: Pages project → **Settings** → **Builds** (or **Builds & deployments**) → **Deploy hooks** → **Add deploy hook**,
+1. **Create a deploy hook**: Worker → **Settings** → **Build** → **Deploy hooks** → **Add deploy hook**,
    name `admin-publish`, branch `main` → **Save**. Copy the URL it shows (keep it private: anyone with it can start builds).
 2. **Admin "Publish changes" button**: Supabase dashboard → **Edge Functions** → **Secrets** (or Project Settings → Edge Functions) →
    **Add new secret**: name `DICT_DEPLOY_HOOK`, value = the deploy hook URL → **Save**.
