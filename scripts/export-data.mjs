@@ -28,6 +28,8 @@ if (URL_ && KEY) {
   save("radicals", await all("dict_radicals", "*"));
   save("hsk", await all("dict_hsk", "*"));
   save("products", await all("dict_products", "*", "&active=is.true"));
+  const top = await fetch(`${URL_}/rest/v1/rpc/dict_top_searches`, { method: "POST", headers: { apikey: KEY, Authorization: `Bearer ${KEY}`, "Content-Type": "application/json" }, body: "{}" });
+  save("top-searches", top.ok ? await top.json() : []);
 } else {
   console.log("No PUBLIC_SUPABASE_URL / PUBLIC_SUPABASE_KEY: building from data/seed");
   const seed = (f) => JSON.parse(fs.readFileSync(path.join(process.cwd(), "data/seed", f), "utf8"));
@@ -38,4 +40,5 @@ if (URL_ && KEY) {
   save("radicals", seed("radicals.json"));
   save("hsk", seed("hsk.json"));
   save("products", seed("products.json"));
+  save("top-searches", []);
 }

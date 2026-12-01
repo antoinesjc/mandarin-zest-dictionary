@@ -37,7 +37,7 @@ export function search(q: string, all: Row[], limit = 12): Row[] {
   if (isHan(raw)) {
     const han = [...raw].filter(isHan).join("");
     for (const r of all) {
-      if (r.k === han || r.t === han) add(r, 1000 + (r.y === "c" ? 5 : 0));
+      if (r.k === han || r.t === han) add(r, 1000 + (r.y === "c" ? 5 : 0) + (r.k === han ? 10 : 0));
       else if (r.y === "w" && (r.k.startsWith(han) || r.t.startsWith(han))) add(r, 600 + lvl(r) - r.k.length);
       else if (r.y === "w" && han.length > 1 && (r.k.includes(han) || r.t.includes(han))) add(r, 400 + lvl(r) - r.k.length);
       else if (r.y === "r" && (r.k === han || r.t.includes(han))) add(r, 900);
@@ -63,9 +63,13 @@ export function search(q: string, all: Row[], limit = 12): Row[] {
       }
       // English
       if (ql.length >= 2 && r.y !== "r") {
-        const e = r.e0;
-        if (e.startsWith(" " + ql + " ") || e.startsWith(" to " + ql + " ") || e.includes("; " + ql + " ") || e.includes("; to " + ql + " ")) add(r, 700 + lvl(r) - r.k.length);
-        else if (new RegExp("[ ;(]" + ql.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\b").test(e)) add(r, 300 + lvl(r) - r.k.length);
+        // meanings, best first: "good" as the first meaning beats "good" as the 3rd, which beats "good-looking"
+        const means = r.e.toLowerCase().split(/;\s*/).map((m) => m.replace(/^\((bound form|literary|classical|dialect|old)\)\s*/, "").replace(/^to /, "").trim());
+        const bound = /^\(bound form\)/.test(r.e) ? 60 : 0;
+        const i = means.indexOf(ql.replace(/^to /, ""));
+        if (i === 0) add(r, 900 + lvl(r) - r.k.length * 3 - bound);
+        else if (i > 0) add(r, 700 + lvl(r) - i * 5 - r.k.length * 3 - bound);
+        else if (new RegExp("(^|[ ;(])" + ql.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\b").test(r.e.toLowerCase())) add(r, 300 + lvl(r) - r.k.length - bound);
       }
       if (r.y === "r" && (r.e0.includes(" " + ql + " ") || r.e0.includes(" " + ql))) add(r, 650);
     }

@@ -1,0 +1,15 @@
+# Rebuilds the dictionary every night (Taiwan 03:17) so admin edits and "most searched" reach the site even
+# if nobody presses Publish. Needs the repository secret CF_DEPLOY_HOOK (the Cloudflare Pages deploy hook URL).
+name: Nightly rebuild
+on:
+  schedule: [{ cron: "17 19 * * *" }]
+  workflow_dispatch: {}
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger Cloudflare Pages build
+        env: { HOOK: "${{ secrets.CF_DEPLOY_HOOK }}" }
+        run: |
+          if [ -z "$HOOK" ]; then echo "CF_DEPLOY_HOOK secret not set"; exit 0; fi
+          curl -fsS -X POST "$HOOK" > /dev/null && echo "Build started"
