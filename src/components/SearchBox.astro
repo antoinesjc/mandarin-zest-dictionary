@@ -1,0 +1,17 @@
+---
+interface Props { size?: "sm" | "lg"; autofocus?: boolean }
+const { size = "lg", autofocus = false } = Astro.props;
+const big = size === "lg";
+---
+<form action="/search/" method="get" role="search" class="mzd-search relative" data-search>
+  <label class="sr-only" for={big ? "q-big" : undefined}>Search the dictionary</label>
+  <div class:list={["flex items-center gap-2 rounded-full border-2 border-line bg-white transition focus-within:border-or", big ? "px-5 py-3 shadow-[0_14px_30px_rgba(29,94,43,.12)]" : "px-3.5 py-1.5"]}>
+    <svg aria-hidden="true" width={big ? 22 : 17} height={big ? 22 : 17} viewBox="0 0 24 24" fill="none" stroke="#5f6b64" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+    <input id={big ? "q-big" : undefined} name="q" type="search" autocomplete="off" spellcheck="false" autofocus={autofocus}
+      placeholder={big ? "Search 好, hao, hǎo, ㄏㄠˇ or “good”" : "Search 好, hao, good…"}
+      class:list={["w-full min-w-0 bg-transparent outline-none placeholder:text-mut/70", big ? "text-[18px]" : "text-[14.5px]"]}
+      role="combobox" aria-expanded="false" aria-autocomplete="list" />
+    {big && <button type="submit" class="btn !px-5 !py-2">Search</button>}
+  </div>
+  <ul role="listbox" hidden class="absolute left-0 right-0 top-full z-40 mt-2 max-h-[70vh] overflow-auto rounded-2xl border border-line bg-white p-1.5 shadow-2xl"></ul>
+</form>

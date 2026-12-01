@@ -1,0 +1,108 @@
+---
+import Base from "../layouts/Base.astro";
+import SearchBox from "../components/SearchBox.astro";
+import CharTile from "../components/CharTile.astro";
+import ProductBox from "../components/ProductBox.astro";
+import { db, hskLabel, radicalUrl } from "../lib/data";
+import fs from "node:fs";
+
+const d = db();
+const pick = (s: string) => [...s].filter((c) => d.charMap.has(c));
+const everyday = pick("我你他她好是不人大中国学生的了有在这那去来吃喝看说爱家水火山日月天");
+const traditional = pick("學國語愛說話書車門電");
+const POPULAR_RADICALS = ["水", "人", "口", "手", "木", "艸", "心", "女", "日", "言", "金", "土", "火", "糸", "辵", "宀"];
+const radicals = POPULAR_RADICALS.map((r) => d.radicals.find((x) => x.radical === r)).filter(Boolean);
+// most searched (filled from the database at build time once people search; see scripts/export-data.mjs)
+let top: string[] = [];
+try { top = JSON.parse(fs.readFileSync("data/build/top-searches.json", "utf8")).filter((q: string) => d.charMap.has(q)).slice(0, 16); } catch {}
+const recent = [...d.chars].filter((c: any) => c.updated_at).sort((a: any, b: any) => (b.updated_at > a.updated_at ? 1 : -1)).slice(0, 10);
+const levels = [1, 2, 3, 4, 5, 6];
+const jsonld = [{ "@context": "https://schema.org", "@type": "WebSite", name: "Mandarin Zest Chinese Dictionary", url: "https://dictionary.mandarinzest.com/",
+  potentialAction: { "@type": "SearchAction", target: "https://dictionary.mandarinzest.com/search/?q={search_term_string}", "query-input": "required name=search_term_string" } }];
+---
+<Base title="Chinese Dictionary with Stroke Order, Pinyin & Examples | Mandarin Zest" description={`Free Chinese character dictionary: ${d.chars.length.toLocaleString("en")} characters with animated stroke order, pinyin and zhuyin, radicals, HSK levels, words and example sentences, in simplified and traditional Chinese.`} canonical="/" jsonld={jsonld} kind="home">
+  <!-- hero + search -->
+  <section class="relative overflow-hidden bg-gll">
+    <div class="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-peach/70"></div>
+    <div class="pointer-events-none absolute -bottom-32 -left-20 h-72 w-72 rounded-full bg-gl"></div>
+    <div class="relative mx-auto max-w-4xl px-4 pb-14 pt-12 text-center sm:pt-16">
+      <p class="kicker">Mandarin Zest · 中文词典</p>
+      <h1 class="mt-2 text-[34px] font-black leading-[1.05] text-gd sm:text-[52px]">Every Chinese character, <em class="not-italic text-or">explained</em></h1>
+      <p class="mx-auto mt-3 max-w-2xl text-[17px] text-mut">Stroke order you can watch and practise, pinyin and zhuyin, radicals, HSK levels, words and example sentences. Simplified and traditional, side by side.</p>
+      <div class="mx-auto mt-7 max-w-2xl text-left"><SearchBox /></div>
+      <p class="mt-4 flex flex-wrap justify-center gap-2 text-[14px]">
+        <span class="text-mut">Try</span>
+        {[["好", "/好/"], ["學", "/學/"], ["xuexi", "/search/?q=xuexi"], ["ㄏㄠˇ", "/search/?q=ㄏㄠˇ"], ["friend", "/search/?q=friend"], ["水 radical", "/radicals/水/"]].map(([l, h]) => <a href={h} class="chip hover:border-or"><span class="zh">{l}</span></a>)}
+      </p>
+      <p class="mt-5 text-[13.5px] font-bold text-mut">{d.chars.length.toLocaleString("en")} characters · {d.words.length.toLocaleString("en")} words · 214 radicals · {d.sentences.size.toLocaleString("en")} example sentences</p>
+    </div>
+  </section>
+
+  <div class="mx-auto max-w-6xl space-y-12 px-4 pt-10">
+    <section>
+      <div class="flex items-end justify-between gap-3"><h2 class="text-[24px] font-black text-gd">Everyday characters</h2><a href="/hsk/1/" class="link text-[14px]">All HSK 1 →</a></div>
+      <p class="mt-1 text-[15px] text-mut">The characters beginners meet first.</p>
+      <div class="mt-4 grid grid-cols-4 gap-2 sm:grid-cols-6 lg:grid-cols-10">{everyday.slice(0, 30).map((c) => <CharTile char={c} />)}</div>
+    </section>
+
+    {top.length > 0 && (
+      <section>
+        <h2 class="text-[24px] font-black text-gd">Most searched</h2>
+        <div class="mt-4 grid grid-cols-4 gap-2 sm:grid-cols-8">{top.map((c) => <CharTile char={c} />)}</div>
+      </section>
+    )}
+
+    <section class="grid gap-6 lg:grid-cols-2">
+      <div class="card p-6">
+        <h2 class="text-[22px] font-black text-gd">HSK levels</h2>
+        <p class="mt-1 text-[15px] text-mut">Characters and words for each level of the new HSK 3.0, and the older HSK 2.0.</p>
+        <div class="mt-4 grid grid-cols-3 gap-2">{levels.map((l) => <a href={`/hsk/${l}/`} class="rounded-2xl bg-gll p-3 text-center font-head text-[17px] font-black text-gd hover:bg-gl">{hskLabel(l)}</a>)}<a href="/hsk/7-9/" class="col-span-3 rounded-2xl bg-gll p-2.5 text-center font-head text-[15px] font-black text-gd hover:bg-gl">HSK 7–9</a></div>
+      </div>
+      <div class="card p-6">
+        <h2 class="text-[22px] font-black text-gd">Simplified and traditional</h2>
+        <p class="mt-1 text-[15px] text-mut">Mainland China writes 学, Taiwan writes 學. Every character page shows both forms, and you can switch the whole dictionary to traditional.</p>
+        <div class="mt-4 grid grid-cols-5 gap-2">{traditional.map((c) => <CharTile char={c} meaning={false} />)}</div>
+        <p class="mt-3 flex gap-4 text-[14px]"><a href="/characters/simplified/" class="link">Simplified list</a><a href="/characters/traditional/" class="link">Traditional list</a></p>
+      </div>
+    </section>
+
+    <section>
+      <div class="flex items-end justify-between gap-3"><h2 class="text-[24px] font-black text-gd">Popular radicals</h2><a href="/radicals/" class="link text-[14px]">All 214 →</a></div>
+      <div class="mt-4 grid grid-cols-4 gap-2 sm:grid-cols-8">
+        {radicals.map((r) => <a href={radicalUrl(r!)} class="tile"><span class="h">{r!.radical}{r!.variants[0] && <span class="ml-1 text-[18px] text-mut">{r!.variants[0]}</span>}</span><span class="m">{r!.meaning}</span></a>)}
+      </div>
+    </section>
+
+    <section>
+      <h2 class="text-[24px] font-black text-gd">Browse</h2>
+      <div class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {[["By stroke count", "From 一 (1 stroke) to the most complex", "/characters/#strokes"], ["By radical", "214 radicals with every character", "/radicals/"],
+          ["By HSK level", "HSK 1 to 7–9, words and characters", "/hsk/"], ["Vocabulary", `${d.words.length.toLocaleString("en")} words with examples`, "/vocabulary/"]].map(([t, s, h]) => (
+          <a href={h} class="card p-5 transition hover:-translate-y-0.5 hover:border-or"><p class="font-head text-[17px] font-extrabold">{t} →</p><p class="mt-1 text-[14px] text-mut">{s}</p></a>))}
+      </div>
+    </section>
+
+    {recent.length > 0 && (
+      <section><h2 class="text-[24px] font-black text-gd">Recently updated</h2><div class="mt-4 grid grid-cols-5 gap-2 sm:grid-cols-10">{recent.map((c) => <CharTile char={c.char} meaning={false} />)}</div></section>
+    )}
+
+    <!-- how to learn characters -->
+    <section class="grid gap-6 lg:grid-cols-[1fr_360px]">
+      <div class="card p-6 sm:p-8">
+        <p class="kicker">How to learn Chinese characters</p>
+        <h2 class="mt-1 text-[26px] font-black text-gd">Characters are built, not memorised one by one</h2>
+        <div class="prose-mz mt-4 text-[16px]">
+          <p><b>Radicals.</b> Every character is filed under a radical, and many radicals hint at the meaning. 河 (river), 海 (sea) and 洗 (to wash) all carry 氵, the water radical. Learning the common radicals first turns thousands of characters into families.</p>
+          <p><b>Components.</b> Most characters are made of smaller parts you can name. 好 is 女 + 子; 妈 (mā, mother) puts 女 next to 马 (mǎ), which gives the sound. When you know the parts, a new character is a combination, not a drawing.</p>
+          <p><b>Stroke order.</b> Characters are written in a fixed order: top before bottom, left before right, outside before inside, and the frame is closed last. Writing in the right order makes your handwriting readable and helps you remember the character.</p>
+          <p><b>Words, not just characters.</b> Chinese is spoken in words: 学 becomes useful in 学习, 学生 and 大学. Each character page lists the common words that use it, with example sentences.</p>
+        </div>
+      </div>
+      <div class="space-y-4">
+        <ProductBox kind="home" title="Go further with Mandarin Zest" max={1} />
+        <a href="https://www.mandarinzest.com/shop/textbooks-3/unlocking-chinese-characters-a-guide-on-understanding-the-chinese-writing-system-26" data-product="Unlocking Chinese Characters" target="_blank" rel="noopener" class="card block p-5 hover:border-or"><p class="kicker">Book</p><p class="mt-1 font-head text-[17px] font-extrabold">Unlocking Chinese Characters →</p><p class="mt-1 text-[14px] text-mut">How the writing system works: radicals, components and why characters look the way they do.</p></a>
+        <a href="https://www.mandarinzest.com/character-practice-sheets-generator" data-product="writing-sheets" target="_blank" rel="noopener" class="card block p-5 hover:border-or"><p class="kicker">Free tool</p><p class="mt-1 font-head text-[17px] font-extrabold">Print practice sheets →</p><p class="mt-1 text-[14px] text-mut">Any character, with stroke order and tracing rows, as a PDF.</p></a>
+      </div>
+    </section>
+  </div>
+</Base>

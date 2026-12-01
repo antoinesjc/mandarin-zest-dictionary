@@ -1,0 +1,81 @@
+---
+// Shared page shell: SEO tags, header, footer, settings (script, pinyin/zhuyin), analytics with consent.
+import "../styles/global.css";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+
+interface Props {
+  title: string;
+  description: string;
+  canonical?: string;           // path, e.g. /好/
+  noindex?: boolean;
+  jsonld?: object[];
+  ogImage?: string;
+  kind?: string;                // page kind for analytics: home, character, word, radical, hsk, browse, search
+}
+const { title, description, canonical, noindex = false, jsonld = [], ogImage, kind = "page" } = Astro.props;
+const site = "https://dictionary.mandarinzest.com";
+const canon = canonical ? new URL(encodeURI(canonical), site).href : undefined;
+const og = ogImage || "https://www.mandarinzest.com/web/image/963-66ac4400/MZ%20logo%20color.png";
+const GA = import.meta.env.PUBLIC_GA_ID || "";
+const SB_URL = import.meta.env.PUBLIC_SUPABASE_URL || "";
+const SB_KEY = import.meta.env.PUBLIC_SUPABASE_KEY || "";
+---
+<!doctype html>
+<html lang="en" data-script="s">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{title}</title>
+  <meta name="description" content={description} />
+  {canon && <link rel="canonical" href={canon} />}
+  {noindex && <meta name="robots" content="noindex, follow" />}
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Mandarin Zest Dictionary" />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={description} />
+  {canon && <meta property="og:url" content={canon} />}
+  <meta property="og:image" content={og} />
+  <meta name="twitter:card" content="summary" />
+  <meta name="theme-color" content="#1d5e2b" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Nunito:wght@400;600;700;800&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700&family=LXGW+WenKai+TC&display=swap" rel="stylesheet" />
+  {jsonld.map((j) => <script type="application/ld+json" set:html={JSON.stringify(j)} />)}
+  <script is:inline>
+    // saved preferences, applied before the page paints (simplified/traditional, pinyin/zhuyin)
+    try { var d = document.documentElement, s = localStorage.getItem("mzd-script"), p = localStorage.getItem("mzd-pron");
+      if (s === "t" || s === "s") d.dataset.script = s; if (p === "zy" || p === "py") d.dataset.pron = p; } catch (e) {}
+  </script>
+  <script is:inline define:vars={{ GA, SB_URL, SB_KEY, kind }}>
+    window.MZD = { ga: GA, sbUrl: SB_URL, sbKey: SB_KEY, kind: kind };
+    // Google Analytics 4 in consent mode: nothing is stored until the visitor accepts (same choice as mandarinzest.com)
+    if (GA) {
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = function () { dataLayer.push(arguments); };
+      var ok = null; try { ok = localStorage.getItem("mzd-consent"); } catch (e) {}
+      gtag("consent", "default", { analytics_storage: ok === "yes" ? "granted" : "denied", ad_storage: "denied", ad_user_data: "denied", ad_personalization: "denied" });
+      gtag("js", new Date());
+      gtag("config", GA, { page_kind: kind });
+      var s = document.createElement("script"); s.async = true; s.src = "https://www.googletagmanager.com/gtag/js?id=" + GA; document.head.appendChild(s);
+    }
+    window.mzTrack = function (name, params) { try { if (window.gtag) gtag("event", name, params || {}); } catch (e) {} };
+  </script>
+</head>
+<body class="min-h-screen flex flex-col">
+  <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-white focus:px-3 focus:py-2">Skip to content</a>
+  <Header />
+  <main id="main" class="flex-1">
+    <slot />
+  </main>
+  <Footer />
+  <div id="consent" hidden class="fixed inset-x-3 bottom-3 z-40 mx-auto max-w-xl rounded-2xl bg-ink p-4 text-[14px] text-white shadow-2xl sm:flex sm:items-center sm:gap-4">
+    <p class="mb-3 sm:mb-0 sm:flex-1">We use Google Analytics to see which pages help learners most. Is that OK?</p>
+    <div class="flex gap-2"><button data-c="no" class="rounded-full border border-white/40 px-4 py-2 font-bold">Only essentials</button><button data-c="yes" class="rounded-full bg-or px-4 py-2 font-extrabold">I agree</button></div>
+  </div>
+  <script>
+    import "../scripts/site.ts";
+  </script>
+</body>
+</html>

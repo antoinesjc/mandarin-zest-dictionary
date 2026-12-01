@@ -1,0 +1,16 @@
+---
+import { db, mainReading, shortMeaning, charUrl } from "../lib/data";
+interface Props { char: string; meaning?: boolean }
+const { char, meaning = true } = Astro.props;
+const c = db().charMap.get(char);
+const r = c ? mainReading(c) : null;
+---
+{c ? (
+  <a href={charUrl(char)} class="tile" title={r ? `${r.py}: ${shortMeaning(r.en, 2)}` : undefined}>
+    <span class="h">{char}</span>
+    {r && <span class="p">{r.py}</span>}
+    {meaning && r && <span class="m">{shortMeaning(r.en, 1)}</span>}
+  </a>
+) : (
+  <span class="tile !cursor-default hover:!translate-y-0 hover:!border-line"><span class="h">{char}</span><span class="m">component</span></span>
+)}

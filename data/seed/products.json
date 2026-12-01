@@ -1,0 +1,199 @@
+[
+ {
+  "title": "HSK 1 Complete Learning Bundle",
+  "blurb": "The HSK 1 textbook and study guide, a character writing workbook and a poster of all 300 HSK 1 characters.",
+  "url": "https://www.mandarinzest.com/shop/hsk-1-complete-learning-bundle-16",
+  "image": "https://www.mandarinzest.com/web/image/product.template/16/image_256",
+  "page_kinds": [
+   "character",
+   "word",
+   "hsk"
+  ],
+  "hsk_levels": [
+   1
+  ],
+  "priority": 30,
+  "script": "any",
+  "active": true,
+  "cta": "See it in the shop",
+  "id": 1
+ },
+ {
+  "title": "HSK 2 study materials",
+  "blurb": "Vocabulary lists, workbooks and readers for HSK 2, written by advanced learners and checked by native teachers.",
+  "url": "https://www.mandarinzest.com/shop?tags=6",
+  "page_kinds": [
+   "character",
+   "word",
+   "hsk"
+  ],
+  "hsk_levels": [
+   2
+  ],
+  "priority": 20,
+  "cta": "See the materials",
+  "script": "any",
+  "active": true,
+  "image": null,
+  "id": 2
+ },
+ {
+  "title": "HSK 3 study materials",
+  "blurb": "Vocabulary lists, workbooks and readers for HSK 3, written by advanced learners and checked by native teachers.",
+  "url": "https://www.mandarinzest.com/shop?tags=2",
+  "page_kinds": [
+   "character",
+   "word",
+   "hsk"
+  ],
+  "hsk_levels": [
+   3
+  ],
+  "priority": 20,
+  "cta": "See the materials",
+  "script": "any",
+  "active": true,
+  "image": null,
+  "id": 3
+ },
+ {
+  "title": "HSK 4 study materials",
+  "blurb": "Vocabulary lists, workbooks and readers for HSK 4, written by advanced learners and checked by native teachers.",
+  "url": "https://www.mandarinzest.com/shop?tags=3",
+  "page_kinds": [
+   "character",
+   "word",
+   "hsk"
+  ],
+  "hsk_levels": [
+   4
+  ],
+  "priority": 20,
+  "cta": "See the materials",
+  "script": "any",
+  "active": true,
+  "image": null,
+  "id": 4
+ },
+ {
+  "title": "HSK 5 study materials",
+  "blurb": "Vocabulary lists, workbooks and readers for HSK 5, written by advanced learners and checked by native teachers.",
+  "url": "https://www.mandarinzest.com/shop?tags=4",
+  "page_kinds": [
+   "character",
+   "word",
+   "hsk"
+  ],
+  "hsk_levels": [
+   5
+  ],
+  "priority": 20,
+  "cta": "See the materials",
+  "script": "any",
+  "active": true,
+  "image": null,
+  "id": 5
+ },
+ {
+  "title": "HSK 6 study materials",
+  "blurb": "Vocabulary lists, workbooks and readers for HSK 6, written by advanced learners and checked by native teachers.",
+  "url": "https://www.mandarinzest.com/shop?tags=5",
+  "page_kinds": [
+   "character",
+   "word",
+   "hsk"
+  ],
+  "hsk_levels": [
+   6
+  ],
+  "priority": 20,
+  "cta": "See the materials",
+  "script": "any",
+  "active": true,
+  "image": null,
+  "id": 6
+ },
+ {
+  "title": "HSK 7–9 study materials",
+  "blurb": "Vocabulary lists, workbooks and readers for HSK 7–9, written by advanced learners and checked by native teachers.",
+  "url": "https://www.mandarinzest.com/shop?tags=5",
+  "page_kinds": [
+   "character",
+   "word",
+   "hsk"
+  ],
+  "hsk_levels": [
+   7
+  ],
+  "priority": 20,
+  "cta": "See the materials",
+  "script": "any",
+  "active": true,
+  "image": null,
+  "id": 7
+ },
+ {
+  "title": "Unlocking Chinese Characters",
+  "blurb": "A guide to how the Chinese writing system works: radicals, components and why characters look the way they do.",
+  "url": "https://www.mandarinzest.com/shop/textbooks-3/unlocking-chinese-characters-a-guide-on-understanding-the-chinese-writing-system-26",
+  "image": "https://www.mandarinzest.com/web/image/product.template/26/image_256",
+  "page_kinds": [
+   "character",
+   "radical"
+  ],
+  "priority": 15,
+  "hsk_levels": [],
+  "script": "any",
+  "active": true,
+  "cta": "See it in the shop",
+  "id": 8
+ },
+ {
+  "title": "TOCFL Novice 1 textbook",
+  "blurb": "Beginner Mandarin as it is spoken in Taiwan, in traditional characters, one real conversation at a time.",
+  "url": "https://www.mandarinzest.com/shop/textbooks-3/tocfl-novice-1-beginner-mandarin-one-real-conversation-at-a-time-60",
+  "image": "https://www.mandarinzest.com/web/image/product.template/60/image_256",
+  "page_kinds": [
+   "character",
+   "word"
+  ],
+  "script": "traditional",
+  "priority": 25,
+  "hsk_levels": [],
+  "active": true,
+  "cta": "See it in the shop",
+  "id": 9
+ },
+ {
+  "title": "Taiwanese Mini Bootcamp",
+  "blurb": "Short live course on the Mandarin people actually speak in Taiwan: everyday words, accent and culture.",
+  "url": "https://www.mandarinzest.com/taiwanese-mini-bootcamp",
+  "page_kinds": [
+   "character",
+   "word"
+  ],
+  "script": "traditional",
+  "priority": 24,
+  "cta": "See the bootcamp",
+  "hsk_levels": [],
+  "active": true,
+  "image": null,
+  "id": 10
+ },
+ {
+  "title": "The Mandarin Zest Club",
+  "blurb": "Live speaking sessions every week in small groups, plus the Club app with flashcards, the HSK Temple and the Calligraphy School.",
+  "url": "https://www.mandarinzest.com/mandarin-zest-club",
+  "page_kinds": [
+   "home",
+   "hsk"
+  ],
+  "priority": 10,
+  "cta": "Discover the Club",
+  "hsk_levels": [],
+  "script": "any",
+  "active": true,
+  "image": null,
+  "id": 11
+ }
+]

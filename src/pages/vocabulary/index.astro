@@ -1,0 +1,17 @@
+---
+import Base from "../../layouts/Base.astro";
+import Breadcrumbs from "../../components/Breadcrumbs.astro";
+import WordItem from "../../components/WordItem.astro";
+import { db, hskLabel } from "../../lib/data";
+const d = db();
+const start = d.words.filter((w) => w.hsk3 === 1 && w.s.length > 1).slice(0, 30);
+---
+<Base title="Chinese Vocabulary: HSK Words with Pinyin and Examples | Mandarin Zest" description={`${d.words.length.toLocaleString("en")} Chinese words with pinyin, meaning, traditional form, HSK level and example sentences.`} canonical="/vocabulary/" kind="browse">
+  <div class="mx-auto max-w-6xl px-4 pt-6">
+    <Breadcrumbs items={[{ name: "Dictionary", href: "/" }, { name: "Vocabulary" }]} />
+    <h1 class="text-[34px] font-black text-gd sm:text-[42px]">Chinese vocabulary</h1>
+    <p class="mt-2 max-w-2xl text-[16.5px] text-mut">{d.words.length.toLocaleString("en")} words, every one of them in the HSK lists, with pinyin, meaning, traditional form and example sentences. Search above for any other word.</p>
+    <div class="mt-6 flex flex-wrap gap-2">{[1, 2, 3, 4, 5, 6, 7].map((l) => <a href={`/hsk/${l === 7 ? "7-9" : l}/`} class="chip hover:border-green">{hskLabel(l)} words</a>)}</div>
+    <section class="card mt-8 p-5 sm:p-7"><h2 class="text-[22px] font-extrabold text-gd">First words to learn</h2><ul class="mt-3 grid gap-x-6 divide-line sm:grid-cols-2">{start.map((w) => <WordItem w={w} />)}</ul></section>
+  </div>
+</Base>

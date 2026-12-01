@@ -1,0 +1,31 @@
+---
+import Base from "../../layouts/Base.astro";
+import Breadcrumbs from "../../components/Breadcrumbs.astro";
+import { db, radicalUrl } from "../../lib/data";
+const d = db();
+const byStroke = new Map<number, typeof d.radicals>();
+for (const r of d.radicals) { const n = r.stroke_count ?? 0; if (!byStroke.has(n)) byStroke.set(n, []); byStroke.get(n)!.push(r); }
+---
+<Base title="The 214 Chinese Radicals: Meanings and Characters | Mandarin Zest" description="All 214 Kangxi radicals with their meaning, stroke count, position variants (氵, 亻, 扌…) and the characters that use them." canonical="/radicals/" kind="browse">
+  <div class="mx-auto max-w-6xl px-4 pt-6">
+    <Breadcrumbs items={[{ name: "Dictionary", href: "/" }, { name: "Radicals" }]} />
+    <p class="kicker">部首 bùshǒu</p>
+    <h1 class="mt-1 text-[34px] font-black text-gd sm:text-[42px]">The 214 Chinese radicals</h1>
+    <p class="mt-2 max-w-2xl text-[16.5px] text-mut">Radicals are the parts dictionaries use to sort characters. Many also hint at the meaning: characters with 氵 (water) are often about liquids, characters with 口 (mouth) about speaking or eating. Tap a radical to see every character that uses it.</p>
+    {[...byStroke.entries()].map(([n, list]) => (
+      <section class="mt-8">
+        <h2 class="mb-3 text-[18px] font-extrabold">{n} stroke{n > 1 ? "s" : ""}</h2>
+        <div class="grid grid-cols-3 gap-2 sm:grid-cols-6 lg:grid-cols-8">
+          {list.map((r) => (
+            <a href={radicalUrl(r)} class="tile">
+              <span class="absolute left-2 top-1 text-[10px] font-bold text-mut">{r.number}</span>
+              <span class="h">{r.radical}{r.variants.length > 0 && <span class="ml-1 text-[18px] text-mut">{r.variants.slice(0, 2).join(" ")}</span>}</span>
+              <span class="m">{r.meaning}</span>
+              <span class="text-[10.5px] font-bold text-mut">{d.charsByRadical.get(r.number)?.length ?? 0} characters</span>
+            </a>
+          ))}
+        </div>
+      </section>
+    ))}
+  </div>
+</Base>

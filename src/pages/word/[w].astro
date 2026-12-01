@@ -1,0 +1,103 @@
+---
+// ONE template for every word page: /word/你好/ … (one page per simplified form, all its readings together)
+import Base from "../../layouts/Base.astro";
+import Breadcrumbs from "../../components/Breadcrumbs.astro";
+import CharTile from "../../components/CharTile.astro";
+import WordItem from "../../components/WordItem.astro";
+import SentenceItem from "../../components/SentenceItem.astro";
+import ProductBox from "../../components/ProductBox.astro";
+import ClubNote from "../../components/ClubNote.astro";
+import { db, shortMeaning, zhuyin, hskLabel, type Word } from "../../lib/data";
+
+export function getStaticPaths() {
+  return db().words.map((w) => ({ params: { w: w.s } }));
+}
+const { w: key } = Astro.params as { w: string };
+const d = db();
+const w = d.wordMap.get(key) as Word;
+const r = w.readings[0];
+const py = r?.py ?? "";
+const meaning = shortMeaning(r?.en, 3);
+const chars = [...new Set([...w.s])];
+const tradChars = [...w.t].filter((c, i) => c !== w.s[i]);
+const sentences = w.sentence_ids.map((id) => d.sentences.get(id)).filter(Boolean);
+// related: other HSK words that share a character, lowest level first
+const related: Word[] = [];
+for (const c of chars) for (const x of d.wordsByChar.get(c) ?? []) {
+  if (x.s === w.s || related.includes(x) || x.s.length < 2) continue;
+  related.push(x); if (related.length >= 10) break;
+}
+const indexable = w.s.length > 1 && w.readings.some((x) => x.en.length);
+const hsk3 = d.hsk3.get(w.s), hsk2 = d.hsk2.get(w.s);
+const title = `${w.s}${w.t !== w.s ? ` (${w.t})` : ""} ${py ? `${py}: ` : ""}Meaning, Pinyin & Examples | Mandarin Zest`;
+const description = `${w.s}${py ? ` (${py})` : ""} means ${meaning || "…"}. See the pinyin, ${w.t !== w.s ? `traditional form ${w.t}, ` : ""}each character, ${hsk3 ? `its HSK ${hsk3.level === 7 ? "7–9" : hsk3.level} level, ` : ""}and example sentences.`.slice(0, 300);
+const crumbs = [{ name: "Dictionary", href: "/" }, { name: "Vocabulary", href: "/vocabulary/" }, ...(w.hsk3 ? [{ name: hskLabel(w.hsk3)!, href: `/hsk/${w.hsk3 === 7 ? "7-9" : w.hsk3}/` }] : []), { name: w.s }];
+const jsonld = [
+  { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: crumbs.map((b, i) => ({ "@type": "ListItem", position: i + 1, name: b.name, item: b.href ? `https://dictionary.mandarinzest.com${b.href}` : undefined })) },
+  { "@context": "https://schema.org", "@type": "DefinedTerm", name: w.s, alternateName: [w.t !== w.s ? w.t : null, py || null].filter(Boolean), description: meaning,
+    inDefinedTermSet: { "@type": "DefinedTermSet", name: "Mandarin Zest Chinese Dictionary", url: "https://dictionary.mandarinzest.com/" } },
+];
+const POS: Record<string, string> = { noun: "noun", verb: "verb", adjective: "adjective", adverb: "adverb" };
+---
+<Base title={title} description={description} canonical={`/word/${w.s}/`} noindex={!indexable} jsonld={jsonld} kind="word">
+  <div class="mx-auto max-w-6xl px-4 pt-6">
+    <Breadcrumbs items={crumbs} />
+    <section class="card p-5 sm:p-7">
+      <p class="kicker">Chinese word{w.pos ? ` · ${w.pos.split(",").map((p) => POS[p.trim()] || p.trim()).join(", ")}` : ""}</p>
+      <div class="mt-2 flex flex-wrap items-end gap-x-5 gap-y-2">
+        <h1 class="zh text-[54px] font-bold leading-none sm:text-[64px]" lang="zh">{w.s}</h1>
+        {w.t !== w.s && <p class="zh text-[30px] text-mut" lang="zh-Hant"><span class="text-[12px] font-bold uppercase tracking-wider">Traditional </span>{w.t}</p>}
+        <button type="button" class="btn-ghost mb-1" data-say={w.s}>🔊 Listen</button>
+      </div>
+      {py && <p class="mt-3 flex flex-wrap items-baseline gap-x-4"><span class="font-head text-[28px] font-extrabold text-green">{py}</span><span class="zh text-[20px] font-bold text-green/80">{zhuyin(py)}</span></p>}
+      {r && <ol class="mt-3 list-decimal space-y-0.5 pl-5 text-[18px]">{r.en.slice(0, 8).map((e) => <li>{e}</li>)}</ol>}
+      {w.readings.length > 1 && (
+        <div class="mt-4 rounded-2xl bg-gll p-4 text-[15px]">
+          <p class="font-bold">Other readings</p>
+          {w.readings.slice(1, 5).map((x) => <p class="mt-1"><b class="text-green">{x.py}</b> <span class="zh text-[13px] text-mut">{zhuyin(x.py)}</span> · {shortMeaning(x.en, 3)}</p>)}
+        </div>
+      )}
+      <div class="mt-5 flex flex-wrap gap-2">
+        {hsk3 && <a href={`/hsk/${hsk3.level === 7 ? "7-9" : hsk3.level}/`} class="chip !bg-gl !text-gd">{hskLabel(hsk3.level)} · HSK 3.0</a>}
+        {hsk2 && <a href={`/hsk/2.0/${hsk2.level}/`} class="chip">HSK {hsk2.level} · HSK 2.0</a>}
+        {!hsk3 && !hsk2 && <span class="chip text-mut">Not in the HSK lists</span>}
+      </div>
+    </section>
+
+    <div class="mt-6 grid gap-6 lg:grid-cols-[1fr_340px]">
+      <div class="min-w-0 space-y-6">
+        <section class="card p-5 sm:p-7">
+          <h2 class="text-[22px] font-extrabold text-gd">Character by character</h2>
+          <div class="mt-3 grid grid-cols-3 gap-3 sm:grid-cols-5">{chars.map((c) => <CharTile char={c} />)}</div>
+          {tradChars.length > 0 && <p class="mt-3 text-[14.5px] text-mut">In traditional Chinese: {[...w.t].map((c) => d.charMap.has(c) ? <a href={`/${c}/`} class="zh mr-1 text-[18px] font-bold text-ink hover:text-green">{c}</a> : <span class="zh mr-1 text-[18px]">{c}</span>)}</p>}
+        </section>
+
+        {(w.usage || w.taiwan) && (
+          <section class="card p-5 sm:p-7">
+            <h2 class="text-[22px] font-extrabold text-gd">How it's used</h2>
+            {w.usage && <div class="prose-mz mt-3 text-[16px]" set:html={w.usage} />}
+            {w.taiwan && <div class="mt-3 rounded-2xl bg-peach/50 p-4 text-[15px]"><b>Taiwan and mainland China:</b> <span set:html={w.taiwan} /></div>}
+          </section>
+        )}
+
+        {sentences.length > 0 && (
+          <section class="card p-5 sm:p-7">
+            <h2 class="text-[22px] font-extrabold text-gd">Example sentences</h2>
+            <ul class="mt-3 space-y-3">{sentences.map((s) => <SentenceItem s={s!} mark={w.s} />)}</ul>
+          </section>
+        )}
+
+        {related.length > 0 && (
+          <section class="card p-5 sm:p-7">
+            <h2 class="text-[22px] font-extrabold text-gd">Related words</h2>
+            <ul class="mt-3 divide-y divide-line">{related.map((x) => <WordItem w={x} />)}</ul>
+          </section>
+        )}
+      </div>
+      <aside class="space-y-5 lg:sticky lg:top-24 lg:self-start">
+        <ProductBox kind="word" level={w.hsk3} script="simplified" />
+        <ClubNote />
+      </aside>
+    </div>
+  </div>
+</Base>

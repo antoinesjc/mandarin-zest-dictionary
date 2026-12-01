@@ -1,0 +1,34 @@
+---
+const MZ = "https://www.mandarinzest.com";
+const LINKS = [
+  ["Mandarin Zest", `${MZ}/`], ["Shop", `${MZ}/shop`], ["Club", `${MZ}/mandarin-zest-club`], ["Academy", `${MZ}/bootcamps`],
+  ["About", `${MZ}/about-us`], ["Contact", `${MZ}/contactus`], ["Privacy policy", `${MZ}/privacy`],
+];
+---
+<footer class="mt-16 bg-gd text-white">
+  <div class="mx-auto grid max-w-6xl gap-8 px-4 py-10 md:grid-cols-[1.2fr_1fr_1fr]">
+    <div>
+      <img src="https://www.mandarinzest.com/web/image/963-66ac4400/MZ%20logo%20color.png" alt="Mandarin Zest" width="150" height="50" class="h-10 w-auto brightness-0 invert" loading="lazy" />
+      <p class="mt-3 max-w-sm text-[14px] text-white/80">A free Chinese dictionary from Mandarin Zest: every character with its stroke order, words, radicals and example sentences, in simplified and traditional Chinese.</p>
+    </div>
+    <div>
+      <p class="kicker !text-or-light mb-3">Mandarin Zest</p>
+      <ul class="grid grid-cols-2 gap-y-1.5 text-[14px]">{LINKS.map(([l, h]) => <li><a href={h} class="hover:underline">{l}</a></li>)}</ul>
+    </div>
+    <div>
+      <p class="kicker !text-or-light mb-3">Dictionary</p>
+      <ul class="grid grid-cols-2 gap-y-1.5 text-[14px]">
+        <li><a href="/characters/" class="hover:underline">Characters</a></li><li><a href="/radicals/" class="hover:underline">Radicals</a></li>
+        <li><a href="/hsk/" class="hover:underline">HSK</a></li><li><a href="/vocabulary/" class="hover:underline">Vocabulary</a></li>
+        <li><a href="/about-the-data/" class="hover:underline">About the data</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="border-t border-white/15">
+    <p class="mx-auto max-w-6xl px-4 py-4 text-[12px] leading-relaxed text-white/70">
+      Definitions from <a class="underline" href="https://cc-cedict.org/">CC-CEDICT</a> (CC BY-SA 4.0). Character data from <a class="underline" href="https://github.com/skishore/makemeahanzi">Make Me a Hanzi</a>.
+      Stroke order by <a class="underline" href="https://hanziwriter.org">Hanzi Writer</a>. Example sentences from <a class="underline" href="https://tatoeba.org">Tatoeba</a> (CC BY 2.0 FR).
+      <a class="underline" href="/about-the-data/">Sources and licences</a>. © {new Date().getFullYear()} Mandarin Zest.
+    </p>
+  </div>
+</footer>

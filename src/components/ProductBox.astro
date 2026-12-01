@@ -1,0 +1,23 @@
+---
+import { productsFor } from "../lib/data";
+interface Props { kind: string; level?: number | null; script?: string; max?: number; title?: string }
+const { kind, level = null, script = "any", max = 2, title = "Learn it with Mandarin Zest" } = Astro.props;
+const list = productsFor(kind, { level, script }, max);
+---
+{list.length > 0 && (
+  <aside class="rounded-3xl bg-peach/60 p-5" aria-label="Mandarin Zest materials">
+    <p class="kicker mb-3">{title}</p>
+    <div class="grid gap-3">
+      {list.map((p) => (
+        <a href={p.url} data-product={p.title} class="flex gap-4 rounded-2xl bg-white p-3.5 transition hover:shadow-[0_14px_30px_rgba(29,94,43,.12)]" target="_blank" rel="noopener">
+          {p.image && <img src={p.image} alt="" width="72" height="72" loading="lazy" class="h-[72px] w-[72px] shrink-0 rounded-xl object-cover" />}
+          <span class="min-w-0">
+            <span class="block font-head text-[15px] font-extrabold leading-tight">{p.title}</span>
+            {p.blurb && <span class="mt-1 block text-[13.5px] leading-snug text-mut">{p.blurb}</span>}
+            <span class="mt-1.5 inline-block text-[13px] font-extrabold text-or">{p.cta} →</span>
+          </span>
+        </a>
+      ))}
+    </div>
+  </aside>
+)}

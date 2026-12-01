@@ -1,0 +1,30 @@
+---
+import Base from "../../layouts/Base.astro";
+import Breadcrumbs from "../../components/Breadcrumbs.astro";
+import CharTile from "../../components/CharTile.astro";
+import { db, hskLabel } from "../../lib/data";
+const d = db();
+const beginner = d.chars.filter((c) => c.hsk3_level === 1 && c.script !== "traditional").slice(0, 40);
+const strokes = [...new Set(d.chars.map((c) => c.stroke_count).filter((n): n is number => !!n))].sort((a, b) => a - b);
+const per = (n: number) => d.chars.filter((c) => c.stroke_count === n).length;
+const levels = [1, 2, 3, 4, 5, 6, 7];
+---
+<Base title="Chinese Characters: Browse by HSK Level, Strokes and Radical | Mandarin Zest" description={`Browse ${d.chars.length.toLocaleString("en")} Chinese characters by HSK level, stroke count, radical, simplified and traditional, each with stroke order, meaning and examples.`} canonical="/characters/" kind="browse">
+  <div class="mx-auto max-w-6xl px-4 pt-6">
+    <Breadcrumbs items={[{ name: "Dictionary", href: "/" }, { name: "Characters" }]} />
+    <h1 class="text-[34px] font-black text-gd sm:text-[42px]">Chinese characters</h1>
+    <p class="mt-2 max-w-2xl text-[16.5px] text-mut">{d.chars.length.toLocaleString("en")} characters, each with its stroke order, meaning, components and the words that use it.</p>
+    <section class="mt-8"><h2 class="mb-3 text-[22px] font-extrabold">By HSK level <span class="text-[14px] font-bold text-mut">(HSK 3.0)</span></h2>
+      <div class="flex flex-wrap gap-2">{levels.map((l) => <a href={`/hsk/${l === 7 ? "7-9" : l}/`} class="chip hover:border-green">{hskLabel(l)} · {d.chars.filter((c) => c.hsk3_level === l && c.script !== "traditional").length}</a>)}</div></section>
+    <section class="mt-8" id="strokes"><h2 class="mb-3 text-[22px] font-extrabold">By number of strokes</h2>
+      <div class="flex flex-wrap gap-2">{strokes.map((n) => <a href={`/characters/strokes/${n}/`} class="chip hover:border-green">{n} <span class="font-normal text-mut">· {per(n)}</span></a>)}</div></section>
+    <section class="mt-8 grid gap-4 sm:grid-cols-3">
+      <a href="/radicals/" class="card p-5 hover:border-or"><p class="kicker">By radical</p><p class="mt-1 font-head text-[19px] font-extrabold">The 214 radicals →</p></a>
+      <a href="/characters/simplified/" class="card p-5 hover:border-or"><p class="kicker">简体字</p><p class="mt-1 font-head text-[19px] font-extrabold">Simplified characters →</p></a>
+      <a href="/characters/traditional/" class="card p-5 hover:border-or"><p class="kicker">繁體字</p><p class="mt-1 font-head text-[19px] font-extrabold">Traditional characters →</p></a>
+    </section>
+    <section class="mt-8"><h2 class="mb-3 text-[22px] font-extrabold">Start here: HSK 1 characters</h2>
+      <div class="grid grid-cols-4 gap-2 sm:grid-cols-6 lg:grid-cols-10">{beginner.map((c) => <CharTile char={c.char} />)}</div>
+      <p class="mt-3"><a href="/hsk/1/" class="link">All HSK 1 characters and words →</a></p></section>
+  </div>
+</Base>

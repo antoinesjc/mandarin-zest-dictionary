@@ -1,0 +1,19 @@
+---
+import Base from "../../../layouts/Base.astro";
+import Breadcrumbs from "../../../components/Breadcrumbs.astro";
+import CharTile from "../../../components/CharTile.astro";
+import { db } from "../../../lib/data";
+export function getStaticPaths() { return [...new Set(db().chars.map((c) => c.stroke_count).filter(Boolean))].map((n) => ({ params: { n: String(n) } })); }
+const n = +Astro.params.n!;
+const all = new Set(db().chars.map((c) => c.stroke_count));
+const list = db().chars.filter((c) => c.stroke_count === n).sort((a, b) => (a.hsk3_level ?? 10) - (b.hsk3_level ?? 10));
+---
+<Base title={`Chinese Characters with ${n} Strokes (${list.length}) | Mandarin Zest`} description={`${list.length} Chinese characters written with ${n} strokes, most common first, each with stroke order and meaning.`} canonical={`/characters/strokes/${n}/`} kind="browse">
+  <div class="mx-auto max-w-6xl px-4 pt-6">
+    <Breadcrumbs items={[{ name: "Dictionary", href: "/" }, { name: "Characters", href: "/characters/" }, { name: `${n} strokes` }]} />
+    <h1 class="text-[32px] font-black text-gd">Characters with {n} stroke{n > 1 ? "s" : ""}</h1>
+    <p class="mt-2 text-mut">{list.length} characters, HSK characters first.</p>
+    <div class="mt-6 grid grid-cols-4 gap-2 sm:grid-cols-6 lg:grid-cols-10">{list.map((c) => <CharTile char={c.char} />)}</div>
+    <p class="mt-6 flex justify-between font-bold">{all.has(n - 1) ? <a class="link" href={`/characters/strokes/${n - 1}/`}>← {n - 1} strokes</a> : <span />}{all.has(n + 1) && <a class="link" href={`/characters/strokes/${n + 1}/`}>{n + 1} strokes →</a>}</p>
+  </div>
+</Base>

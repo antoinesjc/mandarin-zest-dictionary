@@ -2,31 +2,26 @@
   "name": "mandarin-zest-dictionary",
   "version": "0.1.0",
   "private": true,
+  "type": "module",
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
-    "lint": "eslint"
+    "data": "node scripts/export-data.mjs",
+    "dev": "astro dev",
+    "build": "node scripts/export-data.mjs && astro build",
+    "preview": "astro preview",
+    "seed": "node scripts/build-seed.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0",
+    "@tailwindcss/vite": "^4.3.5",
+    "astro": "^5.18.2",
     "hanzi-writer": "3.7",
-    "next": "15.5.29",
-    "react": "19.1.0",
-    "react-dom": "19.1.0"
+    "tailwindcss": "^4.3.5"
   },
   "devDependencies": {
-    "@eslint/eslintrc": "^3",
-    "@tailwindcss/postcss": "^4",
-    "@types/node": "^20",
-    "@types/react": "^19",
-    "@types/react-dom": "^19",
-    "eslint": "^9",
-    "eslint-config-next": "15.5.29",
+    "@astrojs/check": "^0.9.12",
     "hanzi-writer-data": "2.0",
     "opencc-js": "^1.4.2",
     "pinyin-pro": "^3.29.5",
-    "tailwindcss": "^4",
-    "typescript": "^5"
+    "typescript": "^5.9.3"
   }
 }

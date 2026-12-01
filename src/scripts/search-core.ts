@@ -1,0 +1,82 @@
+// Dictionary search, in the browser: the index (/search-index.json, built with the site) loads on first use,
+// then every keystroke is answered locally, so results appear instantly even on a phone.
+import { toZhuyin } from "../lib/zhuyin.js";
+
+export type Entry = { y: "c" | "w" | "r"; k: string; t: string; p: string; e: string; h: number; u: string };
+type Row = Entry & { p0: string; pn: string; e0: string; z?: string };
+
+let rows: Row[] | null = null, loading: Promise<Row[]> | null = null;
+const TONES: Record<string, [string, number]> = {};
+"āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ".split("").forEach((ch, i) => { TONES[ch] = ["aeiouü"[Math.floor(i / 4)], (i % 4) + 1]; });
+
+/** "hǎo rén" → "hao3ren2"; tone-less syllables stay as they are */
+export function numbered(py: string) {
+  return py.toLowerCase().split(/[\s'’·-]+/).filter(Boolean).map((s) => {
+    let tone = 0, out = "";
+    for (const ch of s) { const t = TONES[ch]; if (t) { out += t[0]; tone = t[1]; } else out += ch; }
+    return out.replace(/ü/g, "v") + (tone || "");
+  }).join("");
+}
+export const toneless = (py: string) => py.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/ü/g, "v").toLowerCase().replace(/[\s'’·-]+/g, "");
+const isHan = (s: string) => /\p{Script=Han}/u.test(s);
+const isZhuyin = (s: string) => /[ㄅ-ㄯ]/.test(s);
+
+export function loadIndex() {
+  if (rows) return Promise.resolve(rows);
+  return (loading ??= fetch("/search-index.json").then((r) => r.json()).then((list: Entry[]) =>
+    (rows = list.map((x) => ({ ...x, p0: toneless(x.p), pn: numbered(x.p), e0: " " + x.e.toLowerCase() + " " })))));
+}
+
+export function search(q: string, all: Row[], limit = 12): Row[] {
+  const raw = q.trim();
+  if (!raw) return [];
+  const score = new Map<Row, number>();
+  const add = (r: Row, s: number) => { if ((score.get(r) ?? -1) < s) score.set(r, s); };
+  const lvl = (r: Row) => (r.h ? 10 - r.h : 0);              // HSK words first
+
+  if (isHan(raw)) {
+    const han = [...raw].filter(isHan).join("");
+    for (const r of all) {
+      if (r.k === han || r.t === han) add(r, 1000 + (r.y === "c" ? 5 : 0));
+      else if (r.y === "w" && (r.k.startsWith(han) || r.t.startsWith(han))) add(r, 600 + lvl(r) - r.k.length);
+      else if (r.y === "w" && han.length > 1 && (r.k.includes(han) || r.t.includes(han))) add(r, 400 + lvl(r) - r.k.length);
+      else if (r.y === "r" && (r.k === han || r.t.includes(han))) add(r, 900);
+    }
+    if (han.length > 1) for (const ch of han) for (const r of all) if (r.y === "c" && (r.k === ch || r.t === ch)) add(r, 500);
+  } else if (isZhuyin(raw)) {
+    const zq = raw.replace(/\s+/g, "").replace(/ˉ/g, "");
+    for (const r of all) {
+      if (r.y === "r") continue;
+      r.z ??= toZhuyin(r.p).replace(/\s+/g, "");
+      if (r.z === zq) add(r, 900 + lvl(r) + (r.y === "c" ? 3 : 0));
+      else if (r.z.startsWith(zq)) add(r, 500 + lvl(r) - r.k.length);
+    }
+  } else {
+    const ql = raw.toLowerCase(), q0 = toneless(raw), toned = /[āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]|\d/.test(ql), qn = /\d/.test(ql) ? ql.replace(/[\s'’]+/g, "").replace(/ü/g, "v") : numbered(ql);
+    for (const r of all) {
+      // pinyin
+      if (q0.length && /^[a-zv0-9]+$/.test(toned ? qn : q0)) {
+        const exact = toned ? r.pn === qn : r.p0 === q0;
+        const pre = toned ? r.pn.startsWith(qn) : r.p0.startsWith(q0);
+        if (exact) add(r, 800 + lvl(r) + (r.y === "c" ? 4 : 0) - r.k.length);
+        else if (pre && q0.length >= 2) add(r, 450 + lvl(r) - r.k.length * 2);
+      }
+      // English
+      if (ql.length >= 2 && r.y !== "r") {
+        const e = r.e0;
+        if (e.startsWith(" " + ql + " ") || e.startsWith(" to " + ql + " ") || e.includes("; " + ql + " ") || e.includes("; to " + ql + " ")) add(r, 700 + lvl(r) - r.k.length);
+        else if (new RegExp("[ ;(]" + ql.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\b").test(e)) add(r, 300 + lvl(r) - r.k.length);
+      }
+      if (r.y === "r" && (r.e0.includes(" " + ql + " ") || r.e0.includes(" " + ql))) add(r, 650);
+    }
+  }
+  return [...score.entries()].sort((a, b) => b[1] - a[1]).slice(0, limit).map(([r]) => r);
+}
+
+export function logSearch(q: string) {
+  const w = window as any;
+  if (!w.MZD?.sbUrl || !q.trim()) return;
+  fetch(`${w.MZD.sbUrl}/rest/v1/rpc/dict_log_search`, { method: "POST", keepalive: true,
+    headers: { apikey: w.MZD.sbKey, Authorization: `Bearer ${w.MZD.sbKey}`, "Content-Type": "application/json" }, body: JSON.stringify({ p_q: q.trim() }) }).catch(() => {});
+  w.mzTrack?.("search", { search_term: q.trim() });
+}

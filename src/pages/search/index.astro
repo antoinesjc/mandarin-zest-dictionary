@@ -1,0 +1,31 @@
+---
+import Base from "../../layouts/Base.astro";
+import SearchBox from "../../components/SearchBox.astro";
+---
+<Base title="Search the Chinese Dictionary | Mandarin Zest" description="Search Chinese characters and words by character, pinyin (with or without tones), zhuyin or English." canonical="/search/" noindex kind="search">
+  <div class="mx-auto max-w-3xl px-4 pt-8">
+    <h1 class="mb-4 text-[30px] font-black text-gd">Search</h1>
+    <SearchBox autofocus />
+    <p id="count" class="mt-6 text-[14px] text-mut"></p>
+    <ul id="results" class="mt-2 divide-y divide-line rounded-3xl border border-line bg-white"></ul>
+  </div>
+  <script>
+    import { loadIndex, search, logSearch } from "../../scripts/search-core";
+    import { toZhuyin } from "../../lib/zhuyin.js";
+    const q = new URLSearchParams(location.search).get("q") || "";
+    const input = document.querySelector<HTMLInputElement>("#q-big")!; input.value = q;
+    const ul = document.getElementById("results")!, count = document.getElementById("count")!;
+    const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
+    if (q) {
+      logSearch(q);
+      loadIndex().then((all) => {
+        const res = search(q, all as any, 60), t = document.documentElement.dataset.script === "t", zy = document.documentElement.dataset.pron === "zy";
+        count.textContent = res.length ? `${res.length === 60 ? "60+" : res.length} results for “${q}”` : `No results for “${q}”. Try pinyin without tones (hao), one character, or a simple English word.`;
+        ul.hidden = !res.length;
+        ul.innerHTML = res.map((r) => `<li><a href="${r.u}" class="flex items-center gap-4 px-4 py-3 hover:bg-gll"><span class="zh w-20 shrink-0 text-[26px]">${esc(t && r.t ? r.t : r.k)}</span>
+          <span class="min-w-0 flex-1"><b class="text-green">${esc(zy ? toZhuyin(r.p) : r.p)}</b><span class="block truncate text-[14px] text-mut">${esc(r.e)}</span></span>
+          <span class="shrink-0 text-[11px] font-extrabold uppercase tracking-wider text-mut">${r.y === "c" ? "Character" : r.y === "w" ? "Word" : "Radical"}${r.h ? " · " + (r.h === 7 ? "HSK 7–9" : "HSK " + r.h) : ""}</span></a></li>`).join("");
+      });
+    } else ul.hidden = true;
+  </script>
+</Base>

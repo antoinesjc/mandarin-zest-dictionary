@@ -1,0 +1,60 @@
+---
+import Base from "../../layouts/Base.astro";
+import Breadcrumbs from "../../components/Breadcrumbs.astro";
+import CharTile from "../../components/CharTile.astro";
+import WordItem from "../../components/WordItem.astro";
+import ProductBox from "../../components/ProductBox.astro";
+import { db, zhuyin, type Radical } from "../../lib/data";
+export function getStaticPaths() { return db().radicals.map((r) => ({ params: { r: r.radical } })); }
+const d = db();
+const rad = d.radicals.find((x) => x.radical === Astro.params.r) as Radical;
+const chars = d.charsByRadical.get(rad.number) ?? [];
+const byStrokes = new Map<number, typeof chars>();
+for (const c of [...chars].sort((a, b) => (a.stroke_count ?? 0) - (b.stroke_count ?? 0))) { const n = c.stroke_count ?? 0; if (!byStrokes.has(n)) byStrokes.set(n, []); byStrokes.get(n)!.push(c); }
+const words = chars.filter((c) => c.hsk3_level && c.hsk3_level <= 3).flatMap((c) => (d.wordsByChar.get(c.char) ?? []).filter((w) => w.s.length > 1 && w.hsk3 && w.hsk3 <= 3).slice(0, 2)).filter((w, i, a) => a.indexOf(w) === i).slice(0, 10);
+const prev = d.radByNum.get(rad.number - 1), next = d.radByNum.get(rad.number + 1);
+const title = `Radical ${rad.radical}${rad.variants.length ? ` (${rad.variants.join(", ")})` : ""}: ${rad.meaning} | Chinese Radical ${rad.number} | Mandarin Zest`;
+const description = `The Chinese radical ${rad.radical}${rad.pinyin ? ` (${rad.pinyin})` : ""}, "${rad.meaning}", radical ${rad.number} of 214, ${rad.stroke_count} strokes. ${chars.length} characters in the dictionary use it.`;
+---
+<Base title={title} description={description} canonical={`/radicals/${rad.radical}/`} noindex={chars.length === 0} kind="radical">
+  <div class="mx-auto max-w-6xl px-4 pt-6">
+    <Breadcrumbs items={[{ name: "Dictionary", href: "/" }, { name: "Radicals", href: "/radicals/" }, { name: rad.radical }]} />
+    <section class="card grid gap-6 p-5 sm:p-7 md:grid-cols-[auto_1fr]">
+      <div class="kai flex h-40 w-40 items-center justify-center rounded-3xl bg-gll text-[110px] leading-none">{rad.radical}</div>
+      <div>
+        <p class="kicker">Radical {rad.number} of 214</p>
+        <h1 class="mt-1 flex flex-wrap items-baseline gap-x-4"><span class="zh text-[44px] font-bold">{rad.radical}</span>{rad.pinyin && <span class="font-head text-[28px] font-extrabold text-green">{rad.pinyin}</span>}{rad.pinyin && <span class="zh text-[20px] font-bold text-green/80">{zhuyin(rad.pinyin)}</span>}</h1>
+        <p class="mt-2 text-[20px] capitalize">{rad.meaning}</p>
+        <dl class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
+          <div class="rounded-2xl bg-gll p-3"><dt class="text-[12px] font-bold text-mut">Strokes</dt><dd class="font-head text-[20px] font-extrabold">{rad.stroke_count}</dd></div>
+          <div class="rounded-2xl bg-gll p-3"><dt class="text-[12px] font-bold text-mut">Position variants</dt><dd class="zh text-[22px] font-bold">{rad.variants.length ? rad.variants.join(" ") : <span class="text-[14px] font-normal text-mut">none</span>}</dd></div>
+          <div class="rounded-2xl bg-gll p-3"><dt class="text-[12px] font-bold text-mut">Characters here</dt><dd class="font-head text-[20px] font-extrabold">{chars.length}</dd></div>
+        </dl>
+        {rad.explanation && <div class="prose-mz mt-4" set:html={rad.explanation} />}
+        {rad.variants.length > 0 && !rad.explanation && <p class="mt-4 text-[15px] text-mut">Inside a character, {rad.radical} is often written as {rad.variants.join(" or ")}, depending on where it sits.</p>}
+        {d.charMap.has(rad.radical) && <p class="mt-3 text-[15px]"><a href={`/${rad.radical}/`} class="link">{rad.radical} as a character</a></p>}
+      </div>
+    </section>
+    <div class="mt-6 grid gap-6 lg:grid-cols-[1fr_340px]">
+      <div class="min-w-0 space-y-6">
+        {chars.length > 0 ? (
+          <section class="card p-5 sm:p-7">
+            <h2 class="text-[22px] font-extrabold text-gd">Characters with the radical {rad.radical}</h2>
+            {[...byStrokes.entries()].map(([n, list]) => (<>
+              <p class="mt-4 text-[14px] font-bold text-mut">{n} strokes</p>
+              <div class="mt-2 grid grid-cols-4 gap-2 sm:grid-cols-6 lg:grid-cols-8">{list.map((c) => <CharTile char={c.char} />)}</div>
+            </>))}
+          </section>
+        ) : <p class="card p-6 text-mut">No character in the dictionary uses this radical yet.</p>}
+        {words.length > 0 && (
+          <section class="card p-5 sm:p-7"><h2 class="text-[22px] font-extrabold text-gd">Beginner words with {rad.radical}</h2><ul class="mt-3 divide-y divide-line">{words.map((w) => <WordItem w={w} />)}</ul></section>
+        )}
+        <nav class="flex justify-between text-[15px] font-bold">
+          {prev ? <a href={`/radicals/${prev.radical}/`} class="link">← {prev.radical} {prev.meaning}</a> : <span />}
+          {next ? <a href={`/radicals/${next.radical}/`} class="link">{next.radical} {next.meaning} →</a> : <span />}
+        </nav>
+      </div>
+      <aside class="lg:sticky lg:top-24 lg:self-start"><ProductBox kind="radical" /></aside>
+    </div>
+  </div>
+</Base>

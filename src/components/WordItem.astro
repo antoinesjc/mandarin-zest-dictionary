@@ -1,0 +1,16 @@
+---
+import { type Word, shortMeaning, wordUrl, hskLabel, zhuyin } from "../lib/data";
+interface Props { w: Word; highlight?: string }
+const { w } = Astro.props;
+const r = w.readings[0];
+---
+<li>
+  <a href={wordUrl(w.s)} class="flex items-baseline gap-3 rounded-2xl px-3 py-2.5 transition hover:bg-gll">
+    <span class="zh shrink-0 text-[22px] font-medium"><span class="s-only">{w.s}</span><span class="t-only">{w.t}</span></span>
+    <span class="min-w-0 flex-1">
+      {r && <span class="py pron-py mr-2">{r.py}</span>}{r && <span class="pron-zy zh mr-2 text-[14px] font-bold text-green">{zhuyin(r.py)}</span>}
+      <span class="text-[14.5px] text-mut">{r ? shortMeaning(r.en, 2) : ""}</span>
+    </span>
+    {w.hsk3 && <span class="chip-hsk shrink-0">{hskLabel(w.hsk3)}</span>}
+  </a>
+</li>

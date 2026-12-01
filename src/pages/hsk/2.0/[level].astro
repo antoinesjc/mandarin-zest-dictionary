@@ -1,0 +1,18 @@
+---
+import Base from "../../../layouts/Base.astro";
+import Breadcrumbs from "../../../components/Breadcrumbs.astro";
+import HskList from "../../../components/HskList.astro";
+import { db } from "../../../lib/data";
+export function getStaticPaths() { return ["1", "2", "3", "4", "5", "6"].map((level) => ({ params: { level } })); }
+const lv = +Astro.params.level!;
+const n = [...db().hsk2.values()].filter((h) => h.level === lv).length;
+---
+<Base title={`HSK ${lv} Vocabulary List (HSK 2.0): ${n} Words with Pinyin | Mandarin Zest`} description={`All ${n} HSK ${lv} words of the HSK 2.0 list with pinyin and meaning, and the characters they introduce.`} canonical={`/hsk/2.0/${lv}/`} kind="hsk">
+  <div class="mx-auto max-w-6xl px-4 pt-6">
+    <Breadcrumbs items={[{ name: "Dictionary", href: "/" }, { name: "HSK", href: "/hsk/" }, { name: `HSK ${lv} (2.0)` }]} />
+    <p class="kicker">HSK 2.0</p>
+    <h1 class="mt-1 text-[34px] font-black text-gd sm:text-[42px]">HSK {lv} vocabulary (HSK 2.0)</h1>
+    <p class="mt-2 mb-6 max-w-2xl text-[16px] text-mut">{n} words in the HSK 2.0 list for HSK {lv}. The new test uses a different list: <a class="link" href={`/hsk/${lv}/`}>HSK {lv} in HSK 3.0</a>.</p>
+    <HskList version="2.0" level={lv} />
+  </div>
+</Base>

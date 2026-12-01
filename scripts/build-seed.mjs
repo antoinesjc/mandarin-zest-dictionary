@@ -97,9 +97,27 @@ function readings(c) {                     // CC-CEDICT single-character entries
     if (w.py === w.py.toLowerCase()) out.get(key).py = w.py;          // prefer "shuǐ" over the surname "Shuǐ"
     for (const e of w.en) if (!out.get(key).en.includes(e)) out.get(key).en.push(e);
   }
-  // surname-only and variant-only readings last
-  const score = (r) => r.en.filter((e) => !/^(surname|variant of|old variant of|used in|see )/i.test(e)).length;
+  // Main reading first: the HSK list's reading when the character is an HSK word on its own (了 → le), then the
+  // reading most used for this character inside HSK words (那 → nà, not the rare nuó), surname/variant-only readings last.
+  const plainSyl = (x) => x.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const hskPy = (hsk3Of.get(c)?.pinyin || hsk2Of.get(c)?.pinyin || "").toLowerCase();
+  const uses = usesOf(c);
+  const real = (r) => r.en.filter((e) => !/^(surname|(erhua |old |archaic |)variant of|used in|see )/i.test(e)).length;
+  const score = (r) => (real(r) ? 1e6 : 0) + (hskPy && r.py.toLowerCase() === hskPy ? 1e5 : 0) + (uses.get(r.py.toLowerCase()) || 0) * 10 + (r.py === r.py.toLowerCase() ? 5 : 0) + Math.min(real(r), 4);
   return [...out.values()].sort((a, b) => score(b) - score(a));
+}
+// how often each toned reading of c is used inside HSK words (syllable aligned with the character)
+const useCache = new Map();
+function usesOf(c) {
+  if (useCache.has(c)) return useCache.get(c);
+  const m = new Map();
+  for (const w of pubWords) {
+    if (w.length < 2 || !w.includes(c)) continue;
+    const e = (byS.get(w) || []).find((x) => x.py === x.py.toLowerCase()); if (!e) continue;
+    const syl = e.py.split(/\s+/); if (syl.length !== w.length) continue;
+    [...w].forEach((ch, i) => { if (ch === c) { const k = syl[i].toLowerCase(); m.set(k, (m.get(k) || 0) + 1); } });
+  }
+  useCache.set(c, m); return m;
 }
 
 const charHsk = (c, table) => {          // lowest level of a word containing c (or its other script form)

@@ -1,0 +1,19 @@
+---
+import Base from "../../layouts/Base.astro";
+import Breadcrumbs from "../../components/Breadcrumbs.astro";
+import { db, mainReading, shortMeaning } from "../../lib/data";
+const KIND = "traditional";
+const list = db().chars.filter((c) => c.script === KIND).sort((a, b) => (a.hsk3_level ?? 10) - (b.hsk3_level ?? 10) || (a.stroke_count ?? 0) - (b.stroke_count ?? 0));
+const other = KIND === "traditional" ? "simplified" : "traditional";
+---
+<Base title={`${KIND === "traditional" ? "Traditional" : "Simplified"} Chinese Characters and Their ${other === "simplified" ? "Simplified" : "Traditional"} Forms | Mandarin Zest`} description={`${list.length} ${KIND} characters side by side with their ${other} form: ${KIND === "traditional" ? "as written in Taiwan, Hong Kong and Macau" : "as written in mainland China and Singapore"}.`} canonical={`/characters/${KIND}/`} kind="browse">
+  <div class="mx-auto max-w-6xl px-4 pt-6">
+    <Breadcrumbs items={[{ name: "Dictionary", href: "/" }, { name: "Characters", href: "/characters/" }, { name: KIND === "traditional" ? "Traditional" : "Simplified" }]} />
+    <h1 class="text-[32px] font-black text-gd">{KIND === "traditional" ? "Traditional characters 繁體字" : "Simplified characters 简体字"}</h1>
+    <p class="mt-2 max-w-2xl text-mut">{KIND === "traditional" ? "Taiwan, Hong Kong and Macau write traditional characters; mainland China and Singapore use simplified ones. These are the characters whose two forms differ." : "Mainland China and Singapore write simplified characters; Taiwan, Hong Kong and Macau use traditional ones. These are the characters whose two forms differ."} Many characters, like 人 or 好, are the same in both. One form can match more than one in the other script.</p>
+    <ul class="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-6">
+      {list.map((c) => { const r = mainReading(c); const o = KIND === "traditional" ? c.simplified : c.traditional; return (
+        <li><a href={`/${c.char}/`} class="tile !flex-row !justify-center gap-2 !py-3"><span class="zh text-[28px]">{c.char}</span><span class="text-mut">↔</span><span class="zh text-[24px] text-mut">{o.join(" ")}</span><span class="sr-only">{r?.py} {shortMeaning(r?.en, 1)}</span></a></li>); })}
+    </ul>
+  </div>
+</Base>

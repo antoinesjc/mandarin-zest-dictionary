@@ -1,0 +1,24 @@
+---
+import Base from "../../layouts/Base.astro";
+import Breadcrumbs from "../../components/Breadcrumbs.astro";
+import { db } from "../../lib/data";
+const d = db();
+---
+<Base title="About the Data: Sources and Licences | Mandarin Zest Dictionary" description="Where the Mandarin Zest dictionary's definitions, stroke orders, example sentences and HSK levels come from, and their licences." canonical="/about-the-data/" kind="page">
+  <div class="mx-auto max-w-3xl px-4 pt-6">
+    <Breadcrumbs items={[{ name: "Dictionary", href: "/" }, { name: "About the data" }]} />
+    <h1 class="text-[32px] font-black text-gd">About the data</h1>
+    <div class="prose-mz mt-4 text-[16px]">
+      <p>This dictionary is built from open datasets, checked and organised by the Mandarin Zest team. Nothing is made up: when a source has no information for something, we leave it out. It currently has {d.chars.length.toLocaleString("en")} characters, {d.words.length.toLocaleString("en")} word pages, the 214 radicals and {d.sentences.size.toLocaleString("en")} example sentences.</p>
+    </div>
+    <ul class="mt-4 space-y-3">
+      <li class="card p-4"><b>Definitions, pinyin, traditional and simplified forms</b>: <a class="link" href="https://cc-cedict.org/">CC-CEDICT</a>, licensed under <a class="link" href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Our changes to those definitions are shared under the same licence.</li>
+      <li class="card p-4"><b>Character structure, radicals and origins</b>: <a class="link" href="https://github.com/skishore/makemeahanzi">Make Me a Hanzi</a> (dictionary data under the LGPL), itself derived from the Unicode Unihan database and cjklib. Origins are simplified historical accounts.</li>
+      <li class="card p-4"><b>Stroke order</b>: <a class="link" href="https://github.com/chanind/hanzi-writer-data">hanzi-writer-data</a> (Arphic Public License), played with <a class="link" href="https://hanziwriter.org">Hanzi Writer</a> (MIT).</li>
+      <li class="card p-4"><b>Example sentences</b>: <a class="link" href="https://tatoeba.org">Tatoeba</a>, licensed under <a class="link" href="https://creativecommons.org/licenses/by/2.0/fr/">CC BY 2.0 FR</a>. Each sentence links to its Tatoeba page. Sentence pinyin is generated automatically, so the odd tone may be off; we correct them as we go.</li>
+      <li class="card p-4"><b>HSK levels</b>: HSK 3.0 from Mandarin Zest's own HSK lists (the same lists as our <a class="link" href="https://www.mandarinzest.com/the-new-hsk-vocabulary-lists-2026">HSK vocabulary pages</a>); HSK 2.0 from <a class="link" href="https://github.com/drkameleon/complete-hsk-vocabulary">complete-hsk-vocabulary</a> (MIT). The two versions are kept apart.</li>
+      <li class="card p-4"><b>Radical names</b>: the Unicode Kangxi Radicals block.</li>
+    </ul>
+    <p class="mt-6 text-[15px] text-mut">Spotted a mistake? Write to us through the <a class="link" href="https://www.mandarinzest.com/contactus">contact page</a>.</p>
+  </div>
+</Base>

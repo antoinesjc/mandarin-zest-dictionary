@@ -1,0 +1,23 @@
+---
+import { type Sentence, zhuyin } from "../lib/data";
+interface Props { s: Sentence; mark?: string }
+const { s, mark } = Astro.props;
+const hl = (text: string) => {
+  if (!mark) return text.replace(/[&<>]/g, "");
+  const esc = (x: string) => x.replace(/[&<>]/g, "");
+  return esc(text).split(mark).join(`<mark class="rounded bg-peach px-0.5 text-ink">${mark}</mark>`);
+};
+---
+<li class="rounded-2xl border border-line bg-white p-4">
+  <div class="flex items-start gap-3">
+    <p class="zh flex-1 text-[20px] leading-snug">
+      <span class="s-only" set:html={hl(s.zh_s)} /><span class="t-only" set:html={hl(s.zh_t)} />
+    </p>
+    <button type="button" class="btn-ghost !h-9 !w-9 !p-0 shrink-0" data-say={s.zh_s} aria-label="Listen">🔊</button>
+  </div>
+  {s.pinyin && <p class="mt-1 text-[14.5px] font-semibold text-green"><span class="pron-py">{s.pinyin}</span><span class="pron-zy zh">{zhuyin(s.pinyin)}</span></p>}
+  <p class="mt-1 text-[15px]">{s.english}</p>
+  {s.source === "tatoeba" && s.source_ids?.[0] && (
+    <p class="mt-1.5 text-[11.5px] text-mut">Sentence from <a class="underline" href={`https://tatoeba.org/en/sentences/show/${s.source_ids[0]}`} rel="nofollow noopener" target="_blank">Tatoeba #{s.source_ids[0]}</a> (CC BY 2.0 FR) · pinyin generated automatically</p>
+  )}
+</li>

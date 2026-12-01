@@ -1,0 +1,52 @@
+@import "tailwindcss";
+
+/* Mandarin Zest brand tokens (brand/brand-guide.md) */
+@theme {
+  --color-green: #2b8a3e;
+  --color-gd: #1d5e2b;
+  --color-gl: #e4f1e1;
+  --color-gll: #f3f9f2;
+  --color-or: #ec7a36;
+  --color-or-light: #ffb37c;
+  --color-peach: #fbe3d6;
+  --color-ink: #1f2a24;
+  --color-mut: #5f6b64;
+  --color-line: #dde5dc;
+  --color-cream: #fffaf5;
+  --font-head: "Montserrat", system-ui, sans-serif;
+  --font-body: "Nunito", system-ui, sans-serif;
+  --font-zh: "Noto Sans SC", "Noto Sans TC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-kai: "LXGW WenKai TC", "Kaiti SC", "STKaiti", "KaiTi", serif;
+  --shadow-card: 0 14px 30px rgba(29, 94, 43, 0.1);
+  --shadow-soft: 0 4px 14px rgba(29, 94, 43, 0.08);
+}
+
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 80px; }
+body { @apply bg-cream text-ink font-body antialiased; }
+h1, h2, h3, .head { @apply font-head; }
+.zh { font-family: var(--font-zh); }
+.kai { font-family: var(--font-kai); }
+.kicker { @apply font-head text-[12px] font-extrabold uppercase tracking-[.14em] text-or; }
+.card { @apply bg-white rounded-3xl border border-line; box-shadow: var(--shadow-soft); }
+.chip { @apply inline-flex items-center gap-1 rounded-full border border-line bg-white px-3 py-1 text-[13px] font-bold; }
+.chip-hsk { @apply inline-flex items-center rounded-full bg-gl px-2.5 py-0.5 text-[12px] font-extrabold text-gd; }
+.btn { @apply inline-flex items-center justify-center gap-2 rounded-full bg-or px-5 py-2.5 font-head text-[14px] font-extrabold text-white transition hover:brightness-95 active:scale-[.98]; }
+.btn-ghost { @apply inline-flex items-center justify-center gap-2 rounded-full border-2 border-line bg-white px-4 py-2 font-head text-[13px] font-bold text-ink transition hover:border-green; }
+a.link { @apply font-bold text-green underline decoration-2 underline-offset-2 hover:text-gd; }
+.py { @apply font-bold text-green; }
+:focus-visible { outline: 3px solid #4f7a94; outline-offset: 2px; border-radius: 6px; }
+
+/* script preference: <html data-script="s|t"> shows simplified or traditional where both are printed */
+html[data-script="t"] .s-only { display: none !important; }
+html:not([data-script="t"]) .t-only { display: none !important; }
+html[data-pron="zy"] .pron-py { display: none !important; }
+html:not([data-pron="zy"]) .pron-zy { display: none !important; }
+
+/* character tiles */
+.tile { @apply relative flex flex-col items-center rounded-2xl border border-line bg-white px-1 pb-2 pt-2 text-center transition hover:-translate-y-0.5 hover:border-or; }
+.tile .h { @apply font-zh text-[30px] leading-tight; }
+.tile .p { @apply max-w-full truncate text-[12px] font-bold text-green; }
+.tile .m { @apply max-w-full truncate text-[11.5px] text-mut; }
+
+.prose-mz p { @apply mb-3 leading-relaxed; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
