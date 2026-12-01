@@ -63,7 +63,7 @@ settings?.addEventListener("click", (e) => {
   root.dataset[key] = b.dataset.v!; try { localStorage.setItem("mzd-" + key, b.dataset.v!); } catch {}
   mark(); (window as any).mzTrack?.("display_setting", { setting: key, value: b.dataset.v });
 });
-document.addEventListener("click", (e) => { if (settings && !settings.hidden && !settings.contains(e.target as Node) && e.target !== sBtn) settings.hidden = true; });
+document.addEventListener("click", (e) => { if (settings && !settings.hidden && !settings.contains(e.target as Node) && !sBtn?.contains(e.target as Node)) settings.hidden = true; });
 
 /* mobile menu */
 const mBtn = document.getElementById("menuBtn"), mNav = document.getElementById("mobileNav");

@@ -26,6 +26,8 @@ body { @apply bg-cream text-ink font-body antialiased; }
 h1, h2, h3, .head { @apply font-head; }
 .zh { font-family: var(--font-zh); }
 .kai { font-family: var(--font-kai); }
+/* components live in a layer, so utility classes (lg:hidden, mt-4…) always win over them */
+@layer components {
 .kicker { @apply font-head text-[12px] font-extrabold uppercase tracking-[.14em] text-or; }
 .card { @apply bg-white rounded-3xl border border-line; box-shadow: var(--shadow-soft); }
 .chip { @apply inline-flex items-center gap-1 rounded-full border border-line bg-white px-3 py-1 text-[13px] font-bold; }
@@ -34,6 +36,8 @@ h1, h2, h3, .head { @apply font-head; }
 .btn-ghost { @apply inline-flex items-center justify-center gap-2 rounded-full border-2 border-line bg-white px-4 py-2 font-head text-[13px] font-bold text-ink transition hover:border-green; }
 a.link { @apply font-bold text-green underline decoration-2 underline-offset-2 hover:text-gd; }
 .py { @apply font-bold text-green; }
+}
+[hidden] { display: none !important; }
 :focus-visible { outline: 3px solid #4f7a94; outline-offset: 2px; border-radius: 6px; }
 
 /* script preference: <html data-script="s|t"> shows simplified or traditional where both are printed */
@@ -43,10 +47,12 @@ html[data-pron="zy"] .pron-py { display: none !important; }
 html:not([data-pron="zy"]) .pron-zy { display: none !important; }
 
 /* character tiles */
+@layer components {
 .tile { @apply relative flex flex-col items-center rounded-2xl border border-line bg-white px-1 pb-2 pt-2 text-center transition hover:-translate-y-0.5 hover:border-or; }
 .tile .h { @apply font-zh text-[30px] leading-tight; }
 .tile .p { @apply max-w-full truncate text-[12px] font-bold text-green; }
 .tile .m { @apply max-w-full truncate text-[11.5px] text-mut; }
 
+}
 .prose-mz p { @apply mb-3 leading-relaxed; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }

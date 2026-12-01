@@ -29,14 +29,14 @@ const isHome = path === "/";
       <a href={utm(APP, "nav-app")} data-product="app" target="_blank" rel="noopener" class="whitespace-nowrap rounded-full px-3 py-1.5 text-[14px] font-bold text-or hover:bg-peach/60">The app ↗</a>
     </nav>
     <div class="ml-auto flex items-center gap-2">
-      {!isHome && <div class="hidden w-64 md:block xl:w-72"><SearchBox size="sm" /></div>}
+      {!isHome && <div class="hidden w-60 xl:block"><SearchBox size="sm" /></div>}
       <button id="settingsBtn" type="button" class="btn-ghost !px-3" aria-haspopup="dialog" aria-controls="settings" title="Display settings">
         <span class="zh s-only">简</span><span class="zh t-only">繁</span><span class="pron-py">pīn</span><span class="pron-zy zh">ㄅㄆ</span>
       </button>
       <button id="menuBtn" type="button" class="btn-ghost !px-3 lg:hidden" aria-expanded="false" aria-controls="mobileNav">Menu</button>
     </div>
   </div>
-  {!isHome && <div class="px-4 pb-2.5 md:hidden"><SearchBox size="sm" /></div>}
+  {!isHome && <div class="mx-auto max-w-6xl px-4 pb-2.5 xl:hidden"><SearchBox size="sm" /></div>}
   <nav id="mobileNav" hidden class="border-t border-line px-4 py-2 lg:hidden" aria-label="Main">
     {NAV.map((n) => <a href={n.href} class="block rounded-xl px-3 py-2.5 font-bold hover:bg-gll">{n.label}</a>)}
     <p class="kicker mt-2 px-3">Mandarin Zest</p>
