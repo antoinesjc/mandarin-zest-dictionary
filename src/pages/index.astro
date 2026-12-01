@@ -21,9 +21,12 @@ const jsonld = [{ "@context": "https://schema.org", "@type": "WebSite", name: "M
 ---
 <Base title="Chinese Dictionary with Stroke Order, Pinyin & Examples | Mandarin Zest" description={`Free Chinese character dictionary: ${d.chars.length.toLocaleString("en")} characters with animated stroke order, pinyin and zhuyin, radicals, HSK levels, words and example sentences, in simplified and traditional Chinese.`} canonical="/" jsonld={jsonld} kind="home">
   <!-- hero + search -->
-  <section class="relative overflow-hidden bg-gll">
-    <div class="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-peach/70"></div>
-    <div class="pointer-events-none absolute -bottom-32 -left-20 h-72 w-72 rounded-full bg-gl"></div>
+  <section class="relative z-10 bg-gll">
+    <!-- decorative circles, clipped here so the search suggestions can open over the next section -->
+    <div class="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+      <div class="absolute -right-24 -top-24 h-80 w-80 rounded-full bg-peach/70"></div>
+      <div class="absolute -bottom-32 -left-20 h-72 w-72 rounded-full bg-gl"></div>
+    </div>
     <div class="relative mx-auto max-w-4xl px-4 pb-14 pt-12 text-center sm:pt-16">
       <p class="kicker">Mandarin Zest · 中文词典</p>
       <h1 class="mt-2 text-[34px] font-black leading-[1.05] text-gd sm:text-[52px]">Every Chinese character, <em class="not-italic text-or">explained</em></h1>

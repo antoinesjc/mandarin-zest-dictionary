@@ -64,12 +64,18 @@ export function search(q: string, all: Row[], limit = 12): Row[] {
       // English
       if (ql.length >= 2 && r.y !== "r") {
         // meanings, best first: "good" as the first meaning beats "good" as the 3rd, which beats "good-looking"
-        const means = r.e.toLowerCase().split(/;\s*/).map((m) => m.replace(/^\((bound form|literary|classical|dialect|old)\)\s*/, "").replace(/^to /, "").trim());
+        // each meaning without notes in brackets: "Taiwan (abbr.)" → "taiwan"; "Taipei, capital of Taiwan" also counts as "taipei"
+        const clean = r.e.toLowerCase().replace(/\([^)]*\)/g, " ").replace(/\b(tw|taiwan|hk) pr\.?/g, " ");
+        const means = clean.split(/;\s*/).map((m) => m.replace(/^to /, "").replace(/\s+/g, " ").trim());
+        const heads = means.map((m) => m.split(",")[0].trim());
         const bound = /^\(bound form\)/.test(r.e) ? 60 : 0;
-        const i = means.indexOf(ql.replace(/^to /, ""));
-        if (i === 0) add(r, 900 + lvl(r) - r.k.length * 3 - bound);
-        else if (i > 0) add(r, 700 + lvl(r) - i * 5 - r.k.length * 3 - bound);
-        else if (new RegExp("(^|[ ;(])" + ql.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\b").test(r.e.toLowerCase())) add(r, 300 + lvl(r) - r.k.length - bound);
+        const qm = ql.replace(/^to /, "");
+        let i = means.indexOf(qm); if (i < 0) { const j = heads.indexOf(qm); if (j >= 0) i = j; }
+        const abbr = i >= 0 && /\babbr\b/.test(r.e.toLowerCase().split(/;\s*/)[i] || "") ? 30 : 0;   // "Taiwan (abbr.)" after the full name 台湾
+        if (i === 0) add(r, 900 + lvl(r) - r.k.length * 3 - bound - abbr);
+        else if (i > 0) add(r, 700 + lvl(r) - i * 5 - r.k.length * 3 - bound - abbr);
+        else { const m = new RegExp("(^|[ ;,])" + ql.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\b").exec(clean);
+          if (m) add(r, 300 + lvl(r) - r.k.length - bound - Math.min(60, Math.round(m.index / 4))); }   // an early mention beats one deep in a long definition
       }
       if (r.y === "r" && (r.e0.includes(" " + ql + " ") || r.e0.includes(" " + ql))) add(r, 650);
     }

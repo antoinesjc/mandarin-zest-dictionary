@@ -49,7 +49,9 @@ function build() {
       wordMap.set(r.simplified, w);
     }
     const lower = r.pinyin === r.pinyin.toLowerCase();
-    const reading = { py: r.pinyin, en: r.english || [], t: r.traditional };
+    // proper nouns: CC-CEDICT writes "Tái wān"; written the usual way, syllables join and a capital starts a new word (Táiwān, Zhōnghuá Rénmín Gònghéguó)
+    const py = /^\p{Lu}/u.test(r.pinyin) ? r.pinyin.split(" ").reduce((o, x, i) => o + (i && /^\p{Lu}/u.test(x) ? " " : "") + x, "") : r.pinyin;
+    const reading = { py, en: r.english || [], t: r.traditional };
     if (lower) w.readings.unshift(reading); else w.readings.push(reading);     // proper-noun readings (capitalised) last
     if (!w.pos && r.pos) w.pos = r.pos;
     w.usage ||= r.usage_note ?? null; w.taiwan ||= r.taiwan_note ?? null;
@@ -70,6 +72,22 @@ function build() {
     if (!w.readings.length && h) w.readings.push({ py: h.pinyin || "", en: h.meaning ? [h.meaning] : [], t: w.t });
   }
   const words = [...wordMap.values()];
+
+  // traditional forms of each character as actually written in the words (方法 → 方法, 台湾 → 臺灣), to drop rare
+  // variants CC-CEDICT lists as "traditional" (法 → 㳒, 德 → 悳) when the character is written the same in Taiwan
+  const tradSeen = new Map<string, Map<string, number>>();
+  for (const w of words) { const S = [...w.s], T = [...w.t]; if (S.length !== T.length || S.length < 2) continue;
+    S.forEach((ch, i) => { const m = tradSeen.get(ch) ?? new Map(); m.set(T[i], (m.get(T[i]) ?? 0) + 1); tradSeen.set(ch, m); }); }
+  for (const c of chars) {
+    const seen = tradSeen.get(c.char);
+    if (c.script !== "simplified" || !seen || !c.traditional.length) continue;
+    const used = c.traditional.filter((t) => seen.has(t)).sort((a, b) => seen.get(b)! - seen.get(a)!);
+    if (used.length) c.traditional = used;
+    else if (seen.has(c.char)) { c.traditional = []; c.script = "both"; }
+  }
+  // meanings: everyday senses before proper-noun ones (France, Taiwan (abbr.), surname…), which CC-CEDICT lists first
+  const PROPER = (e: string) => { const t = e.replace(/^\([^)]*\)\s*/, ""); return (/^\p{Lu}/u.test(t) && !/^(I|OK|Mr|Mrs|Ms|Dr|TV|DNA)\b/.test(t)) || /^(abbr\. for|surname|taiwan pr|variant of|old variant|used in)/i.test(t); };
+  for (const c of chars) for (const r of c.readings) if (r.en.some((e) => !PROPER(e))) r.en = [...r.en.filter((e) => !PROPER(e)), ...r.en.filter(PROPER)];
 
   // which words contain each character (simplified or traditional form)
   const wordsByChar = new Map<string, Word[]>();

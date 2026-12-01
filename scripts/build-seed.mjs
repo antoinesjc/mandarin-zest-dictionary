@@ -69,7 +69,9 @@ for (const x of chv) for (const l of x.level) {
 }
 
 /* ---------- 3. words to publish as pages: every HSK 2.0 / 3.0 word ---------- */
-const pubWords = new Set([...hsk3Of.keys(), ...hsk2Of.keys()].filter((w) => [...w].some(isHan)));
+// published words = every HSK word + a short list of places people look up (countries, Taiwan's cities…) in extra-words.json
+const EXTRA = JSON.parse(fs.readFileSync(new URL("./extra-words.json", import.meta.url), "utf8"));
+const pubWords = new Set([...hsk3Of.keys(), ...hsk2Of.keys(), ...EXTRA].filter((w) => [...w].some(isHan)));
 
 /* ---------- 4. characters ---------- */
 const mmah = new Map();
