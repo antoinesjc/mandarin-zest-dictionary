@@ -19,9 +19,11 @@ const { title, description, canonical, noindex = false, jsonld = [], ogImage, ki
 const site = "https://dictionary.mandarinzest.com";
 const canon = canonical ? new URL(encodeURI(canonical), site).href : undefined;
 const og = ogImage || "https://www.mandarinzest.com/web/image/963-66ac4400/MZ%20logo%20color.png";
-const GA = import.meta.env.PUBLIC_GA_ID || "";
-const SB_URL = import.meta.env.PUBLIC_SUPABASE_URL || "";
-const SB_KEY = import.meta.env.PUBLIC_SUPABASE_KEY || "";
+// Public values (meant for browsers; the publishable key only reads published rows, row-level security does the rest).
+// Build variables with the same names override them; set PUBLIC_GA_ID to "off" to switch analytics off.
+const GA = (import.meta.env.PUBLIC_GA_ID || "G-Y4ESTYK0D6").replace(/^off$/, "");
+const SB_URL = import.meta.env.PUBLIC_SUPABASE_URL || "https://eypehvhcqzhwssydvrhn.supabase.co";
+const SB_KEY = import.meta.env.PUBLIC_SUPABASE_KEY || "sb_publishable_sFnX5WLyN96IvLDDRY96mw_6dJaG6BG";
 ---
 <!doctype html>
 <html lang="en" data-script="s">

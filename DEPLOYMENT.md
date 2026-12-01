@@ -36,15 +36,9 @@ that tells it to serve the built `dist/` folder.
 1. **dash.cloudflare.com** → left menu **Compute** → **Workers & Pages** → **Create application** → **Import a repository** →
    GitHub → `antoinesjc/mandarin-zest-dictionary`. Project name `mandarin-zest-dictionary`.
 2. **Build command** `npm run build` · **Deploy command** `npx wrangler deploy` · **Root directory** `/`.
-3. Worker → **Settings** → **Build** → **Variables and secrets** (the *Build* variables, not the runtime ones) → add:
-
-   | Variable name | Value |
-   |---|---|
-   | `PUBLIC_SUPABASE_URL` | `https://eypehvhcqzhwssydvrhn.supabase.co` |
-   | `PUBLIC_SUPABASE_KEY` | `sb_publishable_sFnX5WLyN96IvLDDRY96mw_6dJaG6BG` |
-   | `PUBLIC_GA_ID` | `G-Y4ESTYK0D6` |
-
-   Without the first two, the build uses the seed files in the repo instead of the live database (admin edits wouldn't show).
+3. No build variables are needed: the public Supabase address, publishable key and GA ID are in the code
+   (`src/layouts/Base.astro`, `scripts/export-data.mjs`). Build variables with the same names (`PUBLIC_SUPABASE_URL`,
+   `PUBLIC_SUPABASE_KEY`, `PUBLIC_GA_ID`) override them if they ever change.
 4. **Deployments** → **Retry build** (or push to GitHub). When it succeeds, open the `*.workers.dev` address and check `/好/`.
 
 ## C. The address dictionary.mandarinzest.com (Cloudflare DNS)
