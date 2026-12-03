@@ -1,18 +1,60 @@
 ---
 // Band at the bottom of every page: the app (7-day free trial) and our materials, plus the Club and bootcamps.
+// App card (3 Dec 2026): the left panel is a little phone that cycles through the app's buildings (SCREENS below),
+// and the matching feature chip on the right lights up at the same time. Pauses on hover; still with reduced motion.
 import { APP, MZ, utm } from "../lib/mz";
 const kind = Astro.props.kind || "page";
+const SCREENS = [
+  { id: "cards", icon: "/app/house.png", name: "Flashcard Center", chip: "Flashcards" },
+  { id: "temple", icon: "/app/temple.png", name: "HSK Temple", chip: "Every HSK word" },
+  { id: "library", icon: "/app/library.png", name: "Library", chip: "Graded readers" },
+  { id: "callig", icon: "/app/callig.png", name: "Calligraphy School", chip: "Character writing" },
+  { id: "arcade", icon: "/app/arcade.png", name: "Arcade", chip: "Games" },
+  { id: "post", icon: "/app/post.png", name: "Post Office", chip: "Letters" },
+];
 ---
 <section class="mx-auto mt-14 max-w-6xl px-4" aria-labelledby="keep-ttl">
   <h2 id="keep-ttl" class="text-[24px] font-extrabold text-gd">Keep learning with Mandarin Zest</h2>
   <div class="mt-4 grid gap-4 md:grid-cols-[1.35fr_1fr]">
-    <a href={utm(APP, `band-app-${kind}`)} data-product="app" target="_blank" rel="noopener" class="group flex overflow-hidden rounded-3xl bg-gd text-white transition hover:shadow-[0_14px_30px_rgba(29,94,43,.25)]">
-      <img src="/app/town8-phone.png" alt="" width="118" height="314" loading="lazy" class="hidden w-32 shrink-0 object-cover [image-rendering:pixelated] [object-position:50%_30%] sm:block" />
+    <a href={utm(APP, `band-app-${kind}`)} data-product="app" target="_blank" rel="noopener" class="kl-app group flex flex-col overflow-hidden rounded-3xl bg-gd text-white transition hover:shadow-[0_14px_30px_rgba(29,94,43,.25)] sm:flex-row">
+      <span class="kl-stage" aria-hidden="true">
+        <span class="kl-phone">
+          <span class="kl-top"><img class="kl-ico" src={SCREENS[0].icon} alt="" width="22" height="22" /><span class="kl-name">{SCREENS[0].name}</span></span>
+          <span class="kl-screens">
+            <span class="kl-s on" data-s="cards">
+              <span class="kl-card"><span class="kl-lv">HSK 1</span><span class="kl-hz zh">朋友</span><span class="kl-py">péngyou</span><span class="kl-mn">friend</span></span>
+              <span class="kl-grades"><i class="a">Again</i><i class="g">Good</i><i class="e">Easy</i></span>
+            </span>
+            <span class="kl-s" data-s="temple">
+              <span class="kl-tiles">{"你好我是学生中文朋友老师谢谢再见".split("").map((c, i) => <i class={`zh ${i < 9 ? "k" : ""}`} style={`--d:${i * 70}ms`}>{c}</i>)}</span>
+              <span class="kl-bar"><b style="--w:68%"></b></span><span class="kl-cap">HSK 1 · 68% known</span>
+            </span>
+            <span class="kl-s" data-s="library">
+              <img class="kl-book" src="/app/mz-school.jpg" alt="" width="80" height="113" loading="lazy" />
+              <span class="kl-cap">Chapter 3 read <b class="kl-ok">✓</b></span><span class="kl-xp">+1 XP</span>
+            </span>
+            <span class="kl-s" data-s="callig">
+              <svg class="kl-brush" viewBox="0 0 100 100"><rect x="4" y="4" width="92" height="92" rx="8" class="kl-grid" /><path d="M50 4V96M4 50H96" class="kl-grid" /><text x="50" y="73" text-anchor="middle" class="zh kl-char">学</text></svg>
+              <span class="kl-cap">Stroke 5 of 8</span>
+            </span>
+            <span class="kl-s" data-s="arcade">
+              <span class="kl-game"><span class="kl-q zh">猫</span><span class="kl-opts"><i>dog</i><i class="ok">cat</i><i>fish</i></span></span>
+              <span class="kl-cap">Level 3 · ★★☆</span>
+            </span>
+            <span class="kl-s" data-s="post">
+              <span class="kl-letter"><span class="kl-stamp">🍊</span><span class="zh">你好！今天你学了什么？</span><span class="kl-from">From Mango</span></span>
+              <span class="kl-cap">New letter</span>
+            </span>
+          </span>
+          <span class="kl-dots">{SCREENS.map((_, i) => <i class={i === 0 ? "on" : ""}></i>)}</span>
+        </span>
+      </span>
       <span class="flex flex-col gap-2 p-5 sm:p-6">
         <span class="self-start rounded-full bg-or px-2.5 py-1 font-head text-[11px] font-extrabold tracking-wider text-ink">7 DAYS FREE · NO CARD</span>
         <span class="font-head text-[21px] font-extrabold leading-tight">The Mandarin Zest app</span>
-        <span class="text-[14.5px] leading-snug text-white/85">Flashcards, every HSK word, graded readers from HSK 1 to 6, character writing, games and letters, in one little pixel town. Add live speaking sessions with the Club whenever you're ready.</span>
-        <span class="mt-1 font-head text-[15px] font-extrabold text-or-light">Start your free week ↗</span>
+        <span class="text-[14.5px] leading-snug text-white/85">Everything in one little pixel town, from HSK 1 to 6. Add live speaking sessions with the Club whenever you're ready.</span>
+        <span class="kl-chips">{SCREENS.map((s, i) => <span class={`kl-chip ${i === 0 ? "on" : ""}`} data-s={s.id}><img src={s.icon} alt="" width="18" height="18" loading="lazy" />{s.chip}</span>)}</span>
+        <span class="mt-1 font-head text-[15px] font-extrabold text-or-light">Start your free week <span class="inline-block transition group-hover:translate-x-1">↗</span></span>
       </span>
     </a>
     <a href={utm(`${MZ}/shop`, `band-shop-${kind}`)} data-product="materials" target="_blank" rel="noopener" class="flex flex-col gap-2 rounded-3xl bg-peach/70 p-5 transition hover:shadow-[0_14px_30px_rgba(236,122,54,.18)] sm:p-6">
@@ -25,3 +67,97 @@ const kind = Astro.props.kind || "page";
   </div>
   <p class="mt-3 text-[14px] text-mut">Want to speak? <a href={utm(`${MZ}/mandarin-zest-club`, `band-club-${kind}`)} data-product="club" target="_blank" rel="noopener" class="link">Live sessions with the Club ↗</a> · <a href={utm(`${MZ}/bootcamps`, `band-bootcamps-${kind}`)} data-product="bootcamps" target="_blank" rel="noopener" class="link">Short bootcamps with a teacher ↗</a></p>
 </section>
+
+<style>
+  .kl-stage { position: relative; flex: none; display: grid; place-items: center; padding: 18px 0; min-height: 250px;
+    background: url(/app/town8-wide.png) center/cover; image-rendering: pixelated; }
+  .kl-stage::before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(23,63,23,.15), rgba(23,63,23,.45)); }
+  @media (min-width: 640px) { .kl-stage { width: 210px; background-image: url(/app/town8-phone.png); } }
+  .kl-phone { position: relative; width: 150px; height: 218px; background: #2a2420; border-radius: 24px; padding: 6px; box-shadow: 0 14px 28px rgba(0,0,0,.35);
+    display: flex; flex-direction: column; image-rendering: auto; transform: rotate(-3deg); transition: transform .3s; color: #2a2420; }
+  .kl-app:hover .kl-phone { transform: rotate(0) scale(1.03); }
+  .kl-top { display: flex; align-items: center; gap: 5px; background: #fffaf6; border-radius: 18px 18px 0 0; padding: 8px 9px 5px; }
+  .kl-ico { width: 22px; height: 22px; image-rendering: pixelated; }
+  .kl-name { font: 800 10.5px/1.1 var(--font-head); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .kl-screens { position: relative; flex: 1; background: #fffaf6; }
+  .kl-s { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px; padding: 6px 9px;
+    opacity: 0; transform: translateY(8px) scale(.97); transition: opacity .35s, transform .35s; }
+  .kl-s.on { opacity: 1; transform: none; }
+  .kl-dots { display: flex; justify-content: center; gap: 4px; background: #fffaf6; border-radius: 0 0 18px 18px; padding: 4px 0 8px; }
+  .kl-dots i { width: 5px; height: 5px; border-radius: 50%; background: #e3d6cc; transition: background .3s, width .3s; }
+  .kl-dots i.on { width: 12px; border-radius: 3px; background: #ec7a36; }
+  .kl-cap { font: 700 10.5px/1.2 var(--font-head); color: #5f6b64; text-align: center; }
+  /* flashcards */
+  .kl-card { position: relative; width: 100%; flex: 1; max-height: 105px; background: #fff; border: 1px solid #ecdcd2; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; box-shadow: 0 4px 10px rgba(42,36,32,.08); }
+  .kl-lv { position: absolute; left: 6px; top: 5px; background: #e6f1e1; color: #173f17; font: 800 8px/1 var(--font-head); padding: 3px 5px; border-radius: 99px; }
+  .kl-hz { font-size: 34px; font-weight: 700; line-height: 1.1; }
+  .kl-py { color: #1b6f1b; font-weight: 800; font-size: 12px; } .kl-mn { font-size: 11px; color: #5f6b64; }
+  .kl-grades { display: flex; gap: 4px; width: 100%; } .kl-grades i { flex: 1; font: 800 9px/1 var(--font-head); font-style: normal; color: #fff; text-align: center; padding: 6px 0; border-radius: 7px; }
+  .kl-grades .a { background: #c9483b; } .kl-grades .g { background: #1b6f1b; box-shadow: 0 0 0 2px #b9dcae; } .kl-grades .e { background: #2f6fa3; }
+  .kl-s.on .kl-grades .g { animation: kl-tap 2.8s ease-in-out infinite; }
+  @keyframes kl-tap { 0%, 55% { transform: none; } 62% { transform: scale(.9); } 70%, 100% { transform: none; } }
+  /* temple */
+  .kl-tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; width: 100%; }
+  .kl-tiles i { font-style: normal; font-size: 15px; font-weight: 700; text-align: center; padding: 4px 0; border-radius: 6px; background: #f1e8e1; color: #2a2420; }
+  .kl-s.on .kl-tiles i.k { animation: kl-know .4s var(--d) both; }
+  @keyframes kl-know { to { background: #1b6f1b; color: #fff; } }
+  .kl-bar { width: 100%; height: 6px; background: #f1e8e1; border-radius: 99px; overflow: hidden; }
+  .kl-bar b { display: block; height: 100%; width: 0; background: #1b6f1b; border-radius: 99px; transition: width 1s .3s; }
+  .kl-s.on .kl-bar b { width: var(--w); }
+  /* library */
+  .kl-book { width: 72px; height: auto; border-radius: 6px; box-shadow: 0 6px 12px rgba(42,36,32,.2); }
+  .kl-ok { color: #1b6f1b; } .kl-xp { font: 800 10px/1 var(--font-head); color: #fff; background: #ec7a36; padding: 4px 7px; border-radius: 99px; opacity: 0; }
+  .kl-s.on .kl-xp { animation: kl-pop .5s .7s both; }
+  @keyframes kl-pop { from { opacity: 0; transform: translateY(6px) scale(.8); } to { opacity: 1; transform: none; } }
+  /* calligraphy */
+  .kl-brush { width: 104px; height: 104px; }
+  .kl-grid { fill: #fff; stroke: #e3c9b9; stroke-width: 1; stroke-dasharray: 3 3; }
+  .kl-char { font-size: 66px; font-weight: 700; fill: transparent; stroke: #2a2420; stroke-width: 1.2; stroke-dasharray: 400; stroke-dashoffset: 400; }
+  .kl-s.on .kl-char { animation: kl-draw 2.2s ease-out forwards; }
+  @keyframes kl-draw { 70% { stroke-dashoffset: 0; fill: transparent; } 100% { stroke-dashoffset: 0; fill: #2a2420; } }
+  /* arcade */
+  .kl-game { width: 100%; flex: 1; max-height: 120px; background: #2b2147; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; }
+  .kl-q { color: #fff; font-size: 34px; font-weight: 700; text-shadow: 0 2px 0 #ec7a36; }
+  .kl-opts { display: flex; gap: 4px; } .kl-opts i { font: 800 9.5px/1 var(--font-head); font-style: normal; background: #fff; padding: 5px 7px; border-radius: 6px; }
+  .kl-s.on .kl-opts .ok { animation: kl-right .4s 1s both; }
+  @keyframes kl-right { to { background: #1b6f1b; color: #fff; transform: scale(1.08); } }
+  /* post office */
+  .kl-letter { position: relative; width: 100%; background: #fff; border: 1px solid #ecdcd2; border-radius: 10px; padding: 12px 9px 9px; font-size: 12px; line-height: 1.4; box-shadow: 0 4px 10px rgba(42,36,32,.08); }
+  .kl-s.on .kl-letter { animation: kl-pop .45s both; }
+  .kl-stamp { position: absolute; right: 6px; top: -8px; font-size: 16px; } .kl-from { display: block; margin-top: 4px; font: 700 9.5px/1 var(--font-head); color: #5f6b64; }
+  /* chips on the right */
+  .kl-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+  .kl-chip { display: inline-flex; align-items: center; gap: 5px; font: 700 12.5px/1 var(--font-head); padding: 5px 9px 5px 5px; border-radius: 99px;
+    background: rgba(255,255,255,.1); color: rgba(255,255,255,.8); transition: background .3s, color .3s, transform .3s; }
+  .kl-chip img { width: 18px; height: 18px; image-rendering: pixelated; }
+  .kl-chip.on { background: #fff; color: #1d5e2b; transform: translateY(-1px); }
+  @media (prefers-reduced-motion: reduce) { .kl-s, .kl-chip, .kl-phone, .kl-bar b, .kl-dots i { transition: none; } .kl-s.on * { animation: none !important; } .kl-char { fill: #2a2420; stroke-dashoffset: 0; } .kl-bar b { width: var(--w); } .kl-xp { opacity: 1; } }
+</style>
+
+<script is:inline>
+  (function () {
+    document.querySelectorAll(".kl-app").forEach(function (app) {
+      var screens = app.querySelectorAll(".kl-s"), chips = app.querySelectorAll(".kl-chip"), dots = app.querySelectorAll(".kl-dots i");
+      var ico = app.querySelector(".kl-ico"), name = app.querySelector(".kl-name"), n = 0, paused = false, timer = null;
+      var calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+      function show(i) {
+        n = (i + screens.length) % screens.length;
+        screens.forEach(function (s, k) { s.classList.toggle("on", k === n); });
+        chips.forEach(function (c, k) { c.classList.toggle("on", k === n); });
+        dots.forEach(function (d, k) { d.classList.toggle("on", k === n); });
+        var c = chips[n]; ico.src = c.querySelector("img").src;
+        name.textContent = { cards:"Flashcard Center", temple:"HSK Temple", library:"Library", callig:"Calligraphy School", arcade:"Arcade", post:"Post Office" }[c.dataset.s];
+      }
+      chips.forEach(function (c, k) { c.addEventListener("mouseenter", function () { show(k); }); });
+      app.addEventListener("mouseenter", function () { paused = true; });
+      app.addEventListener("mouseleave", function () { paused = false; });
+      if (calm) return;
+      // only run while the band is on screen
+      var io = new IntersectionObserver(function (e) {
+        if (e[0].isIntersecting && !timer) timer = setInterval(function () { if (!paused) show(n + 1); }, 2800);
+        else if (!e[0].isIntersecting && timer) { clearInterval(timer); timer = null; }
+      });
+      io.observe(app);
+    });
+  })();
+</script>
