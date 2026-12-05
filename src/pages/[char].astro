@@ -5,7 +5,7 @@ import Breadcrumbs from "../components/Breadcrumbs.astro";
 import CharTile from "../components/CharTile.astro";
 import WordItem from "../components/WordItem.astro";
 import SentenceItem from "../components/SentenceItem.astro";
-import { db, mainReading, shortMeaning, shortMeaningHtml, meaningsHtml, variantOf, zhuyin, hskLabel, charIsRich, charHasPage, radicalUrl, IDC, meanings, type Char, breakdown, treeDepth, syllable } from "../lib/data";
+import { db, mainReading, shortMeaning, shortMeaningHtml, meaningsHtml, variantOf, isOldVariant, zhuyin, hskLabel, charIsRich, charHasPage, radicalUrl, IDC, meanings, type Char, breakdown, treeDepth, syllable } from "../lib/data";
 import BreakdownNode from "../components/BreakdownNode.astro";
 
 export function getStaticPaths() {
@@ -23,8 +23,10 @@ const selfWord = d.wordMap.get(char) || [...d.wordMap.values()].find((w) => w.t 
 const sentences = c.sentence_ids.map((id) => d.sentences.get(id)).filter(Boolean);
 const sameRadical = (c.radical_number ? d.charsByRadical.get(c.radical_number) ?? [] : []).filter((x) => x.char !== char).slice(0, 12);
 const sameComponent = [...new Set(c.components.flatMap((p) => (d.charsByComponent.get(p) ?? []).filter((x) => x.char !== char && !sameRadical.includes(x))))].slice(0, 12);
-const otherForms = c.script === "simplified" ? c.traditional : c.script === "traditional" ? c.simplified : [];
-const formLabel = c.script === "simplified" ? "Traditional" : "Simplified";
+const oldVar = isOldVariant(c);   // e.g. 旾: an older way of writing 春, not a traditional form
+const oldTarget = oldVar ? [...new Set(c.readings[0].en.map((e) => (e.match(/variant of ([\p{Script=Han}]+)(?:\|([\p{Script=Han}]+))?\[/u) || []).slice(1).filter(Boolean).pop()).filter(Boolean))] as string[] : [];
+const otherForms = oldVar ? oldTarget : c.script === "simplified" ? c.traditional : c.script === "traditional" ? c.simplified : [];
+const formLabel = oldVar ? "Today written" : c.script === "simplified" ? "Traditional" : "Simplified";
 const level = c.hsk3_level;
 const rich = charIsRich(c);
 // "old variant of 春": the page then shows a box leading to the main character (with its own meaning and level)
@@ -40,9 +42,10 @@ const escT = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;");
 if (c.stroke_count) sentencesOf.push(`It is written with ${c.stroke_count} strokes${rad ? ` and listed under the radical ${rad.radical} (${rad.meaning}) in dictionaries` : ""}.`);
 const extra = c.readings.slice(1).filter((r) => shortMeaning(r.en, 1) && !/^(surname)/i.test(r.en[0] || ""));
 if (extra.length) sentencesOf.push(`It also has ${extra.length === 1 ? "another reading" : `${extra.length} other readings`}: ${extra.map((r) => `${r.py} (${shortMeaning(r.en, 1)})`).join(", ")}.`);
-if (c.script === "simplified" && c.traditional.length) sentencesOf.push(`${char} is the simplified form, used in mainland China and Singapore; Taiwan, Hong Kong and Macau write ${c.traditional.join(" or ")}.`);
-if (c.script === "traditional" && c.simplified.length) sentencesOf.push(`${char} is the traditional form, used in Taiwan, Hong Kong and Macau; mainland China and Singapore write ${c.simplified.join(" or ")}.`);
-if (c.script === "both") sentencesOf.push(`It is written the same way in simplified and traditional Chinese.`);
+if (oldVar) sentencesOf.push(`${char} is an old variant${oldTarget.length ? ` of ${oldTarget.join(" and ")}` : ""}: an older way of writing it that is no longer in standard use${oldTarget.length ? `. Today ${oldTarget.join(" or ")} is used instead, in both simplified and traditional Chinese` : ""}.`);
+else if (c.script === "simplified" && c.traditional.length) sentencesOf.push(`${char} is the simplified form, used in mainland China and Singapore; Taiwan, Hong Kong and Macau write ${c.traditional.join(" or ")}.`);
+else if (c.script === "traditional" && c.simplified.length) sentencesOf.push(`${char} is the traditional form, used in Taiwan, Hong Kong and Macau; mainland China and Singapore write ${c.simplified.join(" or ")}.`);
+else if (c.script === "both") sentencesOf.push(`It is written the same way in simplified and traditional Chinese.`);
 if (level && words.length) sentencesOf.push(`Learners meet it from ${hskLabel(level)} (HSK 3.0), in words like ${words.slice(0, 3).map((w) => w.s).join(", ")}.`);
 
 const title = `${char} (${py || "Chinese character"}) Meaning, Stroke Order & Examples | Mandarin Zest`;
@@ -94,7 +97,7 @@ const ETYM: Record<string, string> = { pictographic: "Pictographic: a simplified
         <dl class="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
           <div class="rounded-2xl bg-gll p-3"><dt class="text-[12px] font-bold text-mut">Strokes</dt><dd class="font-head text-[20px] font-extrabold">{c.stroke_count ?? "–"}</dd></div>
           <div class="rounded-2xl bg-gll p-3"><dt class="text-[12px] font-bold text-mut">Radical</dt><dd class="font-head text-[20px] font-extrabold">{rad ? <a href={radicalUrl(rad)} class="zh hover:text-green">{c.radical}{c.radical !== rad.radical && <span class="text-[14px] text-mut"> ({rad.radical})</span>}</a> : (c.radical ?? "–")}</dd></div>
-          <div class="rounded-2xl bg-gll p-3"><dt class="text-[12px] font-bold text-mut">{formLabel}</dt><dd class="zh text-[20px] font-bold">{otherForms.length ? otherForms.map((f) => charHasPage(f) ? <a href={`/${f}/`} class="mr-1 hover:text-green">{f}</a> : <span class="mr-1">{f}</span>) : <span class="text-[14px] font-normal text-mut">same in both</span>}</dd></div>
+          <div class="rounded-2xl bg-gll p-3"><dt class="text-[12px] font-bold text-mut">{formLabel}</dt><dd class="zh text-[20px] font-bold">{otherForms.length ? otherForms.map((f) => charHasPage(f) ? <a href={`/${f}/`} class="mr-1 hover:text-green">{f}</a> : <span class="mr-1">{f}</span>) : <span class="text-[14px] font-normal text-mut">{oldVar ? "–" : "same in both"}</span>}</dd></div>
           <div class="rounded-2xl bg-gll p-3"><dt class="text-[12px] font-bold text-mut">HSK level</dt><dd class="font-head text-[15px] font-extrabold leading-tight">
             {c.hsk3_level ? <a href={`/hsk/${c.hsk3_level === 7 ? "7-9" : c.hsk3_level}/`} class="hover:text-green">{hskLabel(c.hsk3_level)} <span class="text-[11px] font-bold text-mut">(3.0)</span></a> : <span class="text-mut">–</span>}
             {c.hsk2_level && <span class="block text-[12px] font-bold text-mut">HSK {c.hsk2_level} in HSK 2.0</span>}

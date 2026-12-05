@@ -30,6 +30,9 @@ export function db() { return (cache ??= build()); }
 function build() {
   const chars = load<Char>("characters").filter((c) => c.published !== false);
   const charMap = new Map(chars.map((c) => [c.char, c]));
+  // Old variants ("old variant of 春[chun1]"): older ways of writing another character. They are not the
+  // traditional form of anything and not part of HSK, whatever the source data says (旾 had "traditional, HSK 3").
+  for (const c of chars) if (isOldVariant(c)) { c.hsk2_level = null; c.hsk3_level = null; }
   const sentences = new Map(load<Sentence>("sentences").map((s) => [s.id, s]));
   const radicals = load<Radical>("radicals").sort((a, b) => a.number - b.number);
   const radByNum = new Map(radicals.map((r) => [r.number, r]));
@@ -42,6 +45,8 @@ function build() {
   const wordMap = new Map<string, Word>();
   for (const r of load<WordRow>("words")) {
     if (!r.simplified) continue;
+    // a row like "旾 → 春: old variant of 春" is not the traditional form of 春: keep it off 春's word page
+    if (r.traditional && r.traditional !== r.simplified && (r.english || []).length && (r.english || []).every((e) => REF.test(e)) && (r.english || []).some((e) => OLD_VAR.test(e))) continue;
     let w = wordMap.get(r.simplified);
     if (!w) {
       w = { s: r.simplified, t: r.traditional, readings: [], pos: r.pos ?? null, usage: r.usage_note ?? null, taiwan: r.taiwan_note ?? null,
@@ -120,6 +125,12 @@ export const plain = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").r
 export const zhuyin = (py: string) => toZhuyin(py);
 export const mainReading = (c: Char): Reading | null => c.readings[0] ?? null;
 const REF = /^(surname |(erhua |old |archaic |Japanese |)variant of|used in |see |also written )/i;
+const OLD_VAR = /^(old |archaic )variant of /i;
+/** every meaning of the main reading only says "old variant of X" (or points elsewhere, with at least one old variant) */
+export function isOldVariant(c: { readings: { en: string[] }[] }) {
+  const en = c.readings?.[0]?.en || [];
+  return en.length > 0 && en.every((e) => REF.test(e)) && en.some((e) => OLD_VAR.test(e));
+}
 export const isOnlyReference = (en: string[] | undefined) => !(en || []).some((e) => !REF.test(e));
 /** CC-CEDICT measure-word notes ("CL:個|个[ge4],位[wei4]") → ["个", "位"] */
 export function measureWords(en: string[] | undefined) {

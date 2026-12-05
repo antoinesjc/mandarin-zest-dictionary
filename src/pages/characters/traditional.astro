@@ -1,9 +1,9 @@
 ---
 import Base from "../../layouts/Base.astro";
 import Breadcrumbs from "../../components/Breadcrumbs.astro";
-import { db, mainReading, shortMeaning } from "../../lib/data";
+import { db, mainReading, shortMeaning, isOldVariant } from "../../lib/data";
 const KIND = "traditional";
-const list = db().chars.filter((c) => c.script === KIND).sort((a, b) => (a.hsk3_level ?? 10) - (b.hsk3_level ?? 10) || (a.stroke_count ?? 0) - (b.stroke_count ?? 0));
+const list = db().chars.filter((c) => c.script === KIND && !isOldVariant(c)).sort((a, b) => (a.hsk3_level ?? 10) - (b.hsk3_level ?? 10) || (a.stroke_count ?? 0) - (b.stroke_count ?? 0));
 const other = KIND === "traditional" ? "simplified" : "traditional";
 ---
 <Base title={`${KIND === "traditional" ? "Traditional" : "Simplified"} Chinese Characters and Their ${other === "simplified" ? "Simplified" : "Traditional"} Forms | Mandarin Zest`} description={`${list.length} ${KIND} characters side by side with their ${other} form: ${KIND === "traditional" ? "as written in Taiwan, Hong Kong and Macau" : "as written in mainland China and Singapore"}.`} canonical={`/characters/${KIND}/`} kind="browse">
