@@ -5,7 +5,7 @@ import Breadcrumbs from "../components/Breadcrumbs.astro";
 import CharTile from "../components/CharTile.astro";
 import WordItem from "../components/WordItem.astro";
 import SentenceItem from "../components/SentenceItem.astro";
-import { db, mainReading, shortMeaning, zhuyin, hskLabel, charIsRich, charHasPage, radicalUrl, IDC, meanings, type Char, breakdown, treeDepth, syllable } from "../lib/data";
+import { db, mainReading, shortMeaning, shortMeaningHtml, meaningsHtml, variantOf, zhuyin, hskLabel, charIsRich, charHasPage, radicalUrl, IDC, meanings, type Char, breakdown, treeDepth, syllable } from "../lib/data";
 import BreakdownNode from "../components/BreakdownNode.astro";
 
 export function getStaticPaths() {
@@ -27,10 +27,16 @@ const otherForms = c.script === "simplified" ? c.traditional : c.script === "tra
 const formLabel = c.script === "simplified" ? "Traditional" : "Simplified";
 const level = c.hsk3_level;
 const rich = charIsRich(c);
+// "old variant of 春": the page then shows a box leading to the main character (with its own meaning and level)
+const vo = main ? variantOf(main.en) : null;
+const voChar = vo && [...vo.text].length === 1 ? d.charMap.get(vo.text) : null;
+const voMain = voChar ? mainReading(voChar) : null;
+const voWord = vo && !voChar ? d.wordMap.get(vo.text) : null;
 
 // a plain, factual explanation assembled from the data (an editor's own text replaces it when written in the admin)
 const sentencesOf: string[] = [];
 if (main) sentencesOf.push(`${char} (${py}) means “${shortMeaning(main.en, 2)}”.`);
+const escT = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;");
 if (c.stroke_count) sentencesOf.push(`It is written with ${c.stroke_count} strokes${rad ? ` and listed under the radical ${rad.radical} (${rad.meaning}) in dictionaries` : ""}.`);
 const extra = c.readings.slice(1).filter((r) => shortMeaning(r.en, 1) && !/^(surname)/i.test(r.en[0] || ""));
 if (extra.length) sentencesOf.push(`It also has ${extra.length === 1 ? "another reading" : `${extra.length} other readings`}: ${extra.map((r) => `${r.py} (${shortMeaning(r.en, 1)})`).join(", ")}.`);
@@ -79,10 +85,10 @@ const ETYM: Record<string, string> = { pictographic: "Pictographic: a simplified
           {py && <span class="font-head text-[30px] font-extrabold text-green">{py}</span>}
           {py && <span class="zh text-[22px] font-bold text-green/80">{zhuyin(py)}</span>}
         </h1>
-        {main && <p class="mt-3 text-[19px] leading-snug">{shortMeaning(main.en, 4)}</p>}
+        {main && <p class="mt-3 text-[19px] leading-snug" set:html={shortMeaningHtml(main.en, 4)} />}
         {c.readings.length > 1 && (
           <ul class="mt-3 space-y-1 text-[15px]">
-            {c.readings.slice(1, 4).map((r) => <li><b class="text-green">{r.py}</b> <span class="zh text-[13px] text-mut">{zhuyin(r.py)}</span> <span class="text-mut">· {shortMeaning(r.en, 3)}</span></li>)}
+            {c.readings.slice(1, 4).map((r) => <li><b class="text-green">{r.py}</b> <span class="zh text-[13px] text-mut">{zhuyin(r.py)}</span> <span class="text-mut">· <Fragment set:html={shortMeaningHtml(r.en, 3)} /></span></li>)}
           </ul>
         )}
         <dl class="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -97,6 +103,17 @@ const ETYM: Record<string, string> = { pictographic: "Pictographic: a simplified
       </div>
     </section>
     {selfWord && <p class="mt-4 text-[15px]"><b class="zh">{char}</b> is also a word on its own: <a href={`/word/${selfWord.s}/`} class="link">see its word page</a>.</p>}
+    {vo && (
+      <a href={vo.url} class="card mt-4 flex items-center gap-5 border-2 border-green/30 p-5 transition hover:border-green sm:p-6">
+        <span class="kai flex h-24 w-24 flex-none items-center justify-center rounded-2xl bg-gll text-[64px] leading-none" lang="zh">{vo.text}</span>
+        <span class="min-w-0">
+          <span class="kicker">{vo.label.charAt(0).toUpperCase() + vo.label.slice(1)}</span>
+          <span class="mt-1 block text-[17px]"><b class="zh">{char}</b> is {/^see$/i.test(vo.label) ? "explained under" : `an ${vo.label}`} <b class="zh">{vo.text}</b>{voMain ? <span>, <b class="text-green">{voMain.py}</b>: {shortMeaning(voMain.en, 3)}</span> : voWord?.readings?.[0] ? <span>, <b class="text-green">{voWord.readings[0].py}</b>: {shortMeaning(voWord.readings[0].en, 3)}</span> : null}.</span>
+          <span class="mt-1 block text-[14px] text-mut">{voChar ? [voChar.hsk3_level ? `${hskLabel(voChar.hsk3_level)} (3.0)` : null, voChar.stroke_count ? `${voChar.stroke_count} strokes` : null, (d.wordsByChar.get(vo.text)?.length ?? 0) ? `${d.wordsByChar.get(vo.text)!.length} words` : null].filter(Boolean).join(" · ") : "Word page"}</span>
+          <span class="mt-2 inline-block font-head text-[15px] font-extrabold text-green">See {vo.text}: {voChar ? "stroke order, words and example sentences" : "meaning and examples"} →</span>
+        </span>
+      </a>
+    )}
 
     <div class="mt-6">
       <div class="min-w-0 space-y-6">
@@ -104,8 +121,8 @@ const ETYM: Record<string, string> = { pictographic: "Pictographic: a simplified
         <section class="card p-5 sm:p-7">
           <h2 class="text-[22px] font-extrabold text-gd">What {char} means</h2>
           <div class="prose-mz mt-3 text-[16px]">
-            {c.explanation ? <Fragment set:html={c.explanation} /> : <p>{sentencesOf.join(" ")}</p>}
-            {main && main.en.length > 4 && <p class="text-[14.5px] text-mut"><b>All meanings ({main.py}):</b> {meanings(main.en).join("; ")}</p>}
+            {c.explanation ? <Fragment set:html={c.explanation} /> : <p set:html={[main ? `${escT(char)} (${escT(py)}) means “${shortMeaningHtml(main.en, 2)}”.` : "", ...sentencesOf.slice(main ? 1 : 0).map(escT)].filter(Boolean).join(" ")} />}
+            {main && main.en.length > 4 && <p class="text-[14.5px] text-mut"><b>All meanings ({main.py}):</b> <Fragment set:html={meaningsHtml(main.en).join("; ")} /></p>}
           </div>
         </section>
 

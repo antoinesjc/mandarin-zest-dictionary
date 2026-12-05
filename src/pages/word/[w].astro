@@ -5,7 +5,7 @@ import Breadcrumbs from "../../components/Breadcrumbs.astro";
 import CharTile from "../../components/CharTile.astro";
 import WordItem from "../../components/WordItem.astro";
 import SentenceItem from "../../components/SentenceItem.astro";
-import { db, shortMeaning, zhuyin, hskLabel, meanings, measureWords, type Word } from "../../lib/data";
+import { db, shortMeaning, shortMeaningHtml, meaningsHtml, zhuyin, hskLabel, meanings, measureWords, type Word } from "../../lib/data";
 
 export function getStaticPaths() {
   return db().words.map((w) => ({ params: { w: w.s } }));
@@ -48,12 +48,12 @@ const POS: Record<string, string> = { noun: "noun", verb: "verb", adjective: "ad
         <button type="button" class="btn-ghost mb-1" data-say={w.s}>🔊 Listen</button>
       </div>
       {py && <p class="mt-3 flex flex-wrap items-baseline gap-x-4"><span class="font-head text-[28px] font-extrabold text-green">{py}</span><span class="zh text-[20px] font-bold text-green/80">{zhuyin(py)}</span></p>}
-      {r && <ol class="mt-3 list-decimal space-y-0.5 pl-5 text-[18px]">{meanings(r.en).slice(0, 8).map((e) => <li>{e}</li>)}</ol>}
+      {r && <ol class="mt-3 list-decimal space-y-0.5 pl-5 text-[18px]">{meaningsHtml(r.en).slice(0, 8).map((e) => <li set:html={e} />)}</ol>}
       {r && measureWords(r.en).length > 0 && <p class="mt-2 text-[15px] text-mut">Measure word: {measureWords(r.en).map((m) => d.charMap.has(m) ? <a href={`/${m}/`} class="zh mr-1.5 text-[18px] font-bold text-ink hover:text-green">{m}</a> : <span class="zh mr-1.5 text-[18px]">{m}</span>)}</p>}
       {w.readings.length > 1 && (
         <div class="mt-4 rounded-2xl bg-gll p-4 text-[15px]">
           <p class="font-bold">Other readings</p>
-          {w.readings.slice(1, 5).map((x) => <p class="mt-1"><b class="text-green">{x.py}</b> <span class="zh text-[13px] text-mut">{zhuyin(x.py)}</span> · {shortMeaning(x.en, 3)}</p>)}
+          {w.readings.slice(1, 5).map((x) => <p class="mt-1"><b class="text-green">{x.py}</b> <span class="zh text-[13px] text-mut">{zhuyin(x.py)}</span> · <Fragment set:html={shortMeaningHtml(x.en, 3)} /></p>)}
         </div>
       )}
       <div class="mt-5 flex flex-wrap gap-2">

@@ -133,6 +133,41 @@ export function shortMeaning(en: string[] | undefined, n = 3) {
   // CC-CEDICT cross-references carry pinyin in brackets: 好玩[hao3 wan2] → 好玩
   return (list.length ? list : en || []).slice(0, n).join("; ").replace(/\[[A-Za-z0-9: ]+\]/g, "").replace(/\|[^\s;,)]+/g, "");
 }
+/* CC-CEDICT cross-references ("old variant of 春[chun1]", "see 好玩[hao3 wan2]", "variant of 復習|复习[fu4 xi2]")
+   → links to the character or word page when we have one (3 Dec 2026). */
+const escH = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const REF_RX = /([\p{Script=Han}·]+)(?:\|([\p{Script=Han}·]+))?\[([A-Za-z0-9:, ]+)\]/gu;
+/** the form (traditional or simplified) of a reference that has a page here, and its URL */
+export function refTarget(a: string, b?: string): { text: string; url: string } | null {
+  for (const x of [b, a].filter(Boolean) as string[]) {
+    if ([...x].length === 1 && charHasPage(x)) return { text: x, url: `/${x}/` };
+    if ([...x].length > 1 && wordHasPage(x)) return { text: x, url: `/word/${x}/` };
+  }
+  return null;
+}
+export function linkRefs(text: string) {
+  return escH(text).replace(REF_RX, (_m, a: string, b: string | undefined) => {
+    const t = refTarget(a, b), shown = b || a;
+    return t ? `<a href="${t.url}" class="link zh">${t.text}</a>` : `<span class="zh">${shown}</span>`;
+  }).replace(/\|[^\s;,)]+/g, "");
+}
+export function shortMeaningHtml(en: string[] | undefined, n = 3) {
+  const RARE = /^\((archaic|old|literary|classical|dialect|obsolete)\)/i;
+  const list = (en || []).filter((e) => !REF.test(e) && !/^CL:/.test(e)).sort((x, y) => Number(RARE.test(x)) - Number(RARE.test(y)));
+  return (list.length ? list : en || []).slice(0, n).map(linkRefs).join("; ");
+}
+export const meaningsHtml = (en: string[] | undefined) => (en || []).filter((e) => !/^CL:/.test(e)).map(linkRefs);
+/** When every meaning only points elsewhere ("old variant of 春"), the entry it points to. */
+export function variantOf(en: string[] | undefined): { label: string; text: string; url: string } | null {
+  if (!en?.length || !isOnlyReference(en)) return null;
+  for (const e of en) {
+    const m = e.match(/^(.*?)\s*([\p{Script=Han}·]+)(?:\|([\p{Script=Han}·]+))?\[/u);
+    if (!m) continue;
+    const t = refTarget(m[2], m[3]);
+    if (t) return { label: m[1].replace(/\s+$/, "") || "see", ...t };
+  }
+  return null;
+}
 export const hskLabel = (n: number | null | undefined) => (n == null ? null : n === 7 ? "HSK 7–9" : `HSK ${n}`);
 
 /** A character page is worth indexing when it has a real definition and either stroke data or words that use it. */
