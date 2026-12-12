@@ -42,6 +42,13 @@ export function search(q: string, all: Row[], limit = 12): Row[] {
       else if (r.y === "w" && han.length > 1 && (r.k.includes(han) || r.t.includes(han))) add(r, 400 + lvl(r) - r.k.length);
       else if (r.y === "r" && (r.k === han || r.t.includes(han))) add(r, 900);
     }
+    // a phrase with no entry of its own (e.g. a new slang word): the words inside it, longest first, in reading order
+    if (han.length > 1 && ![...score.values()].some((v) => v >= 1000)) {
+      const words = new Map<string, Row>(); for (const r of all) if (r.y !== "r") { if (!words.has(r.k) || r.y === "w") words.set(r.k, r); if (!words.has(r.t)) words.set(r.t, r); }
+      const chars = [...han]; let i = 0, n = 0;
+      while (i < chars.length) { let L = Math.min(8, chars.length - i); while (L > 1 && !words.has(chars.slice(i, i + L).join(""))) L--;
+        const r = words.get(chars.slice(i, i + L).join("")); if (r) add(r, 980 - n++); i += L; }
+    }
     if (han.length > 1) for (const ch of han) for (const r of all) if (r.y === "c" && (r.k === ch || r.t === ch)) add(r, 500);
   } else if (isZhuyin(raw)) {
     const zq = raw.replace(/\s+/g, "").replace(/ˉ/g, "");
