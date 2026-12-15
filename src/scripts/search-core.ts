@@ -27,7 +27,14 @@ export function loadIndex() {
     (rows = list.map((x) => ({ ...x, p0: toneless(x.p), pn: numbered(x.p), e0: " " + x.e.toLowerCase() + " " })))));
 }
 
+// English with nothing found: try the other number ("instant noodle" → "instant noodles", "dumplings" → "dumpling")
 export function search(q: string, all: Row[], limit = 12): Row[] {
+  const res = searchOnce(q, all, limit), t = q.trim().toLowerCase();
+  if (res.length || !/^[a-z][a-z \-']*[a-z]$/.test(t) || t.length < 3) return res;
+  for (const alt of [t + "s", t + "es", t.replace(/es$/, ""), t.replace(/s$/, "")]) if (alt !== t && alt.length >= 2) { const r = searchOnce(alt, all, limit); if (r.length) return r; }
+  return res;
+}
+function searchOnce(q: string, all: Row[], limit = 12): Row[] {
   const raw = q.trim();
   if (!raw) return [];
   const score = new Map<Row, number>();
