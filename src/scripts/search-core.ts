@@ -1,8 +1,9 @@
 // Dictionary search, in the browser: the index (/search-index.json, built with the site) loads on first use,
 // then every keystroke is answered locally, so results appear instantly even on a phone.
 import { toZhuyin } from "../lib/zhuyin.js";
+import { readNumber } from "../lib/numbers";
 
-export type Entry = { y: "c" | "w" | "r"; k: string; t: string; p: string; e: string; h: number; u: string };
+export type Entry = { y: "c" | "w" | "r" | "n"; k: string; t: string; p: string; e: string; h: number; u: string };
 type Row = Entry & { p0: string; pn: string; e0: string; z?: string };
 
 let rows: Row[] | null = null, loading: Promise<Row[]> | null = null;
@@ -29,6 +30,14 @@ export function loadIndex() {
 
 // English with nothing found: try the other number ("instant noodle" → "instant noodles", "dumplings" → "dumpling")
 export function search(q: string, all: Row[], limit = 12): Row[] {
+  // a number (0, 15, 2026, 3.5…): how to say it first, then the dictionary entries for those characters
+  const num = readNumber(q);
+  if (num) {
+    const hit = all.find((r) => r.y !== "r" && r.k === num.s);
+    const extra = [num.alt && `also ${num.alt.s} ${num.alt.py}`, num.year && `as a year: ${num.year.s} ${num.year.py}`].filter(Boolean).join(" · ");
+    const card = { y: "n", k: num.s, t: num.t, p: num.py, e: `the number ${num.n}${extra ? " · " + extra : ""}`, h: 0, u: hit ? hit.u : `/search/?q=${encodeURIComponent(num.s)}`, p0: "", pn: "", e0: "" } as Row;
+    return [card, ...searchOnce(num.s, all, limit)].slice(0, limit);
+  }
   const res = searchOnce(q, all, limit), t = q.trim().toLowerCase();
   if (res.length || !/^[a-z][a-z \-']*[a-z]$/.test(t) || t.length < 3) return res;
   for (const alt of [t + "s", t + "es", t.replace(/es$/, ""), t.replace(/s$/, "")]) if (alt !== t && alt.length >= 2) { const r = searchOnce(alt, all, limit); if (r.length) return r; }

@@ -6,13 +6,13 @@ const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&l
 const root = document.documentElement;
 const script = () => (root.dataset.script === "t" ? "t" : "s");
 const zy = () => root.dataset.pron === "zy";
-const TYPE = { c: "Character", w: "Word", r: "Radical" } as const;
+const TYPE = { c: "Character", w: "Word", r: "Radical", n: "Number" } as const;
 
 function itemHtml(r: Entry, i: number) {
   const head = script() === "t" && r.t ? r.t : r.k;
   const pron = r.p ? (zy() ? toZhuyin(r.p) : r.p) : "";
   return `<li role="option" id="opt-${i}" aria-selected="false"><a href="${r.u}" class="flex items-center gap-3 rounded-xl px-3 py-2 hover:bg-gll">
-    <span class="zh shrink-0 text-[24px] leading-none">${esc(head)}</span>
+    <span class="zh ${r.y === "n" ? "max-w-[55%] break-all text-[20px]" : "shrink-0 text-[24px]"} leading-none">${esc(head)}</span>
     <span class="min-w-0 flex-1"><span class="block truncate text-[14px]"><b class="text-green">${esc(pron)}</b> <span class="text-mut">${esc(r.e)}</span></span></span>
     <span class="shrink-0 text-[11px] font-extrabold uppercase tracking-wider text-mut">${r.h ? (r.h === 7 ? "HSK 7–9" : "HSK " + r.h) : TYPE[r.y]}</span></a></li>`;
 }

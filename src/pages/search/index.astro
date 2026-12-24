@@ -22,9 +22,9 @@ import SearchBox from "../../components/SearchBox.astro";
         const res = search(q, all as any, 60), t = document.documentElement.dataset.script === "t", zy = document.documentElement.dataset.pron === "zy";
         count.textContent = res.length ? `${res.length === 60 ? "60+" : res.length} results for “${q}”` : `No results for “${q}”. Try pinyin without tones (hao), one character, or a simple English word.`;
         ul.hidden = !res.length;
-        ul.innerHTML = res.map((r) => `<li><a href="${r.u}" class="flex items-center gap-4 px-4 py-3 hover:bg-gll"><span class="zh w-20 shrink-0 text-[26px]">${esc(t && r.t ? r.t : r.k)}</span>
-          <span class="min-w-0 flex-1"><b class="text-green">${esc(zy ? toZhuyin(r.p) : r.p)}</b><span class="block truncate text-[14px] text-mut">${esc(r.e)}</span></span>
-          <span class="shrink-0 text-[11px] font-extrabold uppercase tracking-wider text-mut">${r.y === "c" ? "Character" : r.y === "w" ? "Word" : "Radical"}${r.h ? " · " + (r.h === 7 ? "HSK 7–9" : "HSK " + r.h) : ""}</span></a></li>`).join("");
+        ul.innerHTML = res.map((r) => `<li><a href="${r.u}" class="flex items-center gap-4 px-4 py-3 hover:bg-gll"><span class="zh ${r.y === "n" ? "max-w-[50%] break-all text-[22px]" : "w-20 shrink-0 text-[26px]"}">${esc(t && r.t ? r.t : r.k)}</span>
+          <span class="min-w-0 flex-1"><b class="text-green">${esc(zy ? toZhuyin(r.p) : r.p)}</b><span class="block ${r.y === "n" ? "" : "truncate"} text-[14px] text-mut">${esc(r.e)}</span></span>
+          <span class="shrink-0 text-[11px] font-extrabold uppercase tracking-wider text-mut">${r.y === "c" ? "Character" : r.y === "w" ? "Word" : r.y === "n" ? "Number" : "Radical"}${r.h ? " · " + (r.h === 7 ? "HSK 7–9" : "HSK " + r.h) : ""}</span></a></li>`).join("");
       });
     } else ul.hidden = true;
   </script>
